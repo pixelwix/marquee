@@ -131,7 +131,15 @@ function createRouter({
   }));
 
   router.get('/owner/viewers', ...owner, route(async (req, res) => {
-    res.json({ ids: [...new Set((await previewDirectory()).map(user => String(user.user_id)))].sort((a, b) => Number(a) - Number(b)) });
+    const ownId = String(req.session.user.id);
+    const viewers = new Map();
+    for (const user of await previewDirectory()) {
+      const id = String(user.user_id);
+      if (id === ownId || viewers.has(id)) continue;
+      const name = user.friendly_name?.trim() || user.username?.trim() || id;
+      viewers.set(id, { id, name });
+    }
+    res.json({ viewers: [...viewers.values()].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) });
   }));
 
   const previewAudit = new Map();

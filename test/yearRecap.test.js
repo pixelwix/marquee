@@ -6,7 +6,7 @@ const {
 const { pageAll, fetchHistory, fetchRequests, snapshotService } = require('../lib/yearRecapSource');
 const { announcement, verifyArt, sendAnnouncement, posterPlaceholder } = require('../lib/yearRecapEmail');
 const { createRouter, storyFor } = require('../routes/yearRecap');
-const { splitPercentages, hours, dateRange, lightHeading, lightFavorite, coverRect, fittedFont } = require('../public/year-recap');
+const { splitPercentages, hours, dateRange, lightHeading, lightFavorite, coverRect, fittedFont, addViewerOptions } = require('../public/year-recap');
 
 process.env.TZ = 'America/Chicago';
 process.env.SESSION_SECRET = 'fixture-only-secret';
@@ -408,6 +408,40 @@ function invoke(router, method, path, { user, session = {}, body, params = {}, q
     next();
   });
 }
+
+test('only the owner can list preview viewers, with sorted display names and no emails', async () => {
+  const markupName = 'Avery <img src=x onerror=alert(1)> & Finch';
+  const router = createRouter({
+    now: () => now,
+    getUsers: async () => [
+      { user_id: 7, username: 'Zora Vale', friendly_name: ' ', email: 'zora@example.com' },
+      { user_id: 1, friendly_name: 'Owner Reed', email: 'owner@example.com' },
+      { user_id: 9, friendly_name: markupName, username: 'Unused Vale' },
+      { user_id: 2, email: 'viewer@example.com' },
+      { user_id: 9, friendly_name: 'Duplicate Vale' },
+    ],
+  });
+  const directory = user => invoke(router, 'get', '/owner/viewers', { user });
+  assert.equal((await directory()).code, 401);
+  assert.equal((await directory({ id: 7 })).code, 403);
+  const response = await directory({ id: 1, isOwner: true });
+  assert.deepEqual(response, {
+    code: 200,
+    data: { viewers: [{ id: '2', name: '2' }, { id: '9', name: markupName }, { id: '7', name: 'Zora Vale' }] },
+  });
+
+  const options = [{ value: '1', textContent: 'My account' }];
+  addViewerOptions({
+    ownerDocument: { createElement(tag) { assert.equal(tag, 'option'); return {}; } },
+    add(option) { options.push(option); },
+  }, response.data.viewers);
+  assert.deepEqual(options, [
+    { value: '1', textContent: 'My account' },
+    { value: '2', textContent: '2' },
+    { value: '9', textContent: markupName },
+    { value: '7', textContent: 'Zora Vale' },
+  ]);
+});
 
 test('disabled and closed APIs make no snapshot calls, enforce session access, and permit audited owner preview', async () => {
   let config = DEFAULT_SETTINGS;

@@ -18,7 +18,8 @@ const missingPoster = process.env.YEAR_RECAP_FIXTURE_MISSING_POSTER;
 const root = path.join(__dirname, '..', 'public');
 const clock = () => new Date((process.env.YEAR_RECAP_FIXTURE_DAY || '2026-12-20') + 'T18:00:00');
 let settings = { ...DEFAULT_SETTINGS, enabled: true, name: process.env.YEAR_RECAP_FIXTURE_NAME || 'Beacon Cinema' };
-const users = [1, 2, 3, 4, 5].map(user_id => ({ user_id }));
+const users = ['Avery Vale', 'Morgan Finch', 'Juniper Reed', 'Rowan Lake', 'Sasha Brook']
+  .map((friendly_name, index) => ({ user_id: index + 1, friendly_name }));
 const titles = [
   ['101', process.env.YEAR_RECAP_FIXTURE_SHOW || 'Lanterns of Low Harbor', 'episode', 'Mystery'],
   ['102', 'The Indigo Railway', 'movie', 'Drama'],

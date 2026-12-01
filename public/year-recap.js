@@ -55,8 +55,17 @@
     return font.replace(/(\d+)px/, (_, size) => Math.max(1, Math.floor(Number(size) * max / width)) + 'px');
   }
 
+  function addViewerOptions(select, viewers) {
+    for (const { id, name } of viewers) {
+      const option = select.ownerDocument.createElement('option');
+      option.value = id;
+      option.textContent = name;
+      select.add(option);
+    }
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { splitPercentages, hours, dateRange, lightHeading, lightFavorite, coverRect, fittedFont };
+    module.exports = { splitPercentages, hours, dateRange, lightHeading, lightFavorite, coverRect, fittedFont, addViewerOptions };
     return;
   }
 
@@ -464,7 +473,7 @@
     refreshDelivery().catch(() => {});
     call('/owner/viewers').then(({ data, ok }) => {
       if (!ok) return;
-      for (const id of data.ids) if (id !== config.ownId) fields.viewer.add(new Option('Plex viewer ' + id, id));
+      addViewerOptions(fields.viewer, data.viewers);
     }).catch(() => {});
   }
 
