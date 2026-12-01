@@ -7,6 +7,49 @@ async function api(path, opts = {}) {
   return res.json();
 }
 
+async function loadYearRecapBanner() {
+  const panel = document.getElementById('year-recap-home');
+  if (!panel) return;
+  try {
+    const recap = await api('/api/year-recap/availability');
+    const yearDate = (day, month = 'short', withYear = true) =>
+      new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { month, day: 'numeric', year: withYear ? 'numeric' : undefined, timeZone: 'UTC' });
+    panel.innerHTML = `<div class="year-recap-home-copy">
+      <div class="year-recap-dates">${yearDate(recap.open)} – ${yearDate(recap.close)}</div>
+      <h2>Your Year on ${escapeHtml(recap.name)}</h2>
+      ${recap.asOf ? `<p>As of ${yearDate(recap.asOf, 'long')} · Updates through ${yearDate(recap.close, 'long', false)}</p>` : ''}
+      <a class="year-recap-cta" href="/year-recap.html">Watch your recap →</a>
+    </div>${recap.posters.length ? `<div class="year-recap-home-art" aria-hidden="true">${recap.posters.map(item => yearRecapPoster(item, 'home-poster')).join('')}</div>` : ''}`;
+    loadYearRecapPosters(panel);
+    panel.classList.remove('hidden');
+    if (recap.refreshing && !recap.asOf) setTimeout(loadYearRecapBanner, 8000);
+  } catch {
+    panel.classList.add('hidden');
+    panel.replaceChildren();
+  }
+}
+
+function yearRecapPoster(item, className) {
+  return `<span class="${className} recap-poster"><span class="recap-poster-title">${escapeHtml(item.title)}</span>${
+    item.poster ? `<img data-poster="${escapeHtml(item.poster)}" data-backup="${escapeHtml(item.backupPoster || '')}" alt="" draggable="false" hidden>` : ''
+  }</span>`;
+}
+
+function loadYearRecapPosters(container) {
+  for (const image of container.querySelectorAll('img[data-poster]')) {
+    const imageLoaded = () => { image.hidden = false; };
+    const imageFailed = () => {
+      const backup = image.dataset.backup;
+      image.dataset.backup = '';
+      if (backup) image.src = backup;
+      else image.remove();
+    };
+    image.addEventListener('load', imageLoaded);
+    image.addEventListener('error', imageFailed);
+    image.src = image.dataset.poster;
+  }
+}
+
 function dotClass(bad) {
   return 'state-dot' + (bad ? ' paused' : '');
 }

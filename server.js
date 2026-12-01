@@ -171,6 +171,7 @@ app.use('/api/alerts', require('./routes/alerts'));
 app.use('/api/uptime-kuma', require('./routes/uptimeKuma'));
 app.use('/api/push', require('./routes/push'));
 app.use('/api/recap', require('./routes/recap'));
+app.use('/api/year-recap', require('./routes/yearRecap').createRouter());
 app.use('/api/invite', require('./routes/invite'));
 app.use('/api/scene-releases', require('./routes/sceneReleases'));
 app.use('/api/collection-gaps', require('./routes/collectionGaps'));
@@ -261,6 +262,11 @@ app.get('/', (req, res) => {
   // version immediately rather than also being stuck on a stale cached copy.
   res.set('Cache-Control', 'no-cache');
   res.type('html').send(renderedHtml);
+});
+const renderedYearRecap = fs.readFileSync(path.join(__dirname, 'public', 'year-recap.html'), 'utf8')
+  .replaceAll('{{ASSET_VERSION}}', assetVersion);
+app.get('/year-recap.html', (req, res) => {
+  res.set('Cache-Control', 'no-cache').type('html').send(renderedYearRecap);
 });
 app.get('/admin', (req, res) => {
   res.set('Cache-Control', 'no-cache');

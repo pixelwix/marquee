@@ -41,3 +41,14 @@ test('an abandoned sending claim becomes retryable after the stale window', asyn
     now: 400 + sendLog.STALE_CLAIM_MS + 1 });
   assert.equal(retry.claimed, true);
 });
+
+test('annual delivery claims persist through failure and are excluded from monthly history', async () => {
+  const periodKey = 'year-recap:2026';
+  const claimed = await sendLog.claim({ periodKey, userId: 'year-viewer', noRetry: true });
+  assert.equal(claimed.claimed, true);
+  await sendLog.finish(claimed.attemptId, { ok: false, error: 'Outcome unconfirmed' });
+  const retry = await sendLog.claim({ periodKey, userId: 'year-viewer', noRetry: true, resend: true });
+  assert.equal(retry.claimed, false);
+  assert.equal((await sendLog.statusFor(periodKey)).get('year-viewer').status, 'failed');
+  assert.equal((await sendLog.history(100, { monthlyOnly: true })).some(row => row.periodKey === periodKey), false);
+});

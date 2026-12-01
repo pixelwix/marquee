@@ -80,6 +80,10 @@ function pollSignIn(popup) {
 let isOwner = false;
 
 function showDashboard(owner) {
+  if (new URLSearchParams(location.search).get('year-recap') === '1') {
+    location.replace('/year-recap.html');
+    return;
+  }
   isOwner = owner;
   signinScreen.classList.add('hidden');
   dashboardScreen.classList.remove('hidden');
@@ -91,6 +95,7 @@ function showDashboard(owner) {
   loadRecentlyWatched();
   loadTopOfMonth();
   loadRecentlyAdded();
+  loadYearRecapBanner();
   loadAiringToday();
   loadUpcoming();
   loadDownloads();
@@ -436,6 +441,7 @@ function renderRecentlyWatched() {
 }
 
 // ---------- Recently Added ----------
+
 async function loadRecentlyAdded() {
   const body = document.getElementById('recently-added-body');
   try {

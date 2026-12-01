@@ -115,7 +115,7 @@ router.get('/candidates', requireAuth, requireOwner, async (req, res) => {
 
 router.get('/history', requireAuth, requireOwner, async (req, res) => {
   try {
-    res.json(await sendLog.history(req.query.limit));
+    res.json(await sendLog.history(req.query.limit, { monthlyOnly: true }));
   } catch (err) {
     console.error('recap history error:', err.message);
     res.status(500).json({ error: 'Could not load recap history' });
