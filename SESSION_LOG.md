@@ -3,6 +3,16 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-11-30 — v1.82.0 Your Year annual recap
+
+- `6d73dee` + `ac942f3` released to `main` (owner: "fix names and release"). Off by default; owner enables it, previews any viewer, sends a test, then the announcement. Dates default Dec 15 to Jan 15. Audiobooks left out (the ABS key is an ordinary user).
+- Verified: 406/406 tests, CI pass, container 1.82.0 healthy, no errors in logs, recap APIs 401 signed out, no recap cache while off. Before release, a read-only in-memory run on live Tautulli/Overseerr built 55 viewers in about 30 s; sample hours matched Tautulli.
+- Not yet verified: real posters in story and share image, real announcement email, banner on the live Home page. Banner posters are smaller than the mockup.
+- Mockup, briefs and build report: `~/Downloads/Marquee-Wrapped-Mockup/`. Preview with fake data: `NODE_ENV=development node tools/year-recap-preview.js`.
+- Rollback: revert the two commits and push (previous release `01ed978`).
+
+---
+
 ### Session 2026-11-20 — Non-root container; PR test copy retired
 
 - `22567d6`: container now drops to the unprivileged `node` user (entrypoint chowns data, .env, kometa-config first, then su-exec). Live on `skyn3t`: `node server.js` runs as node, data/.env owned by 1000, healthy, Plex notifications connected. Rollback: revert the commit and push (files stay owned by 1000; root can still read them).
