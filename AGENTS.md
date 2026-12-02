@@ -5,6 +5,10 @@ Instructions for AI coding agents (Claude Code, Codex, Gemini) working in this r
 `python3 ~/Projects/agent-toolkit/skills/session-closer/scripts/sync_context.py --sync AGENTS.md`.
 Human-facing setup lives in `README.md`; shipped work, version by version, in `TODO.md`. **`TODO.md` is about 27,000 tokens and feeds the app's "What's new", so never read or restructure it whole.** List versions with `grep -n '^## v' TODO.md`, read the "Versions at a glance" table, and read only the section you need (`sed -n 'START,ENDp' TODO.md`).
 
+## Your Year annual recap (v1.82.0, 2026-11-30)
+
+Off by default; the owner enables it in Settings > Newsletter (edition dates, preview as any viewer, test email, announcement; never sends automatically). Code: `lib/yearRecap*.js`, `routes/yearRecap.js`, `public/year-recap.*`; fake-data preview `NODE_ENV=development node tools/year-recap-preview.js`. The display name comes from the Tautulli server name (override in settings), never hardcoded. No audiobook card (the ABS key is an ordinary user). Design mockups and build report: `~/Downloads/Marquee-Wrapped-Mockup/`.
+
 ## What this is
 
 A self-hosted dashboard for a Plex family. Shared users get Now Playing, Recently Added,
@@ -34,7 +38,7 @@ State in `data/` (SQLite and JSON, gitignored). Config only in `.env` (template 
   box polls GitHub every 5 minutes and rebuilds the `marquee` stack from the new commit. Never
   push unfinished work to `main`; use a branch.
 - **Tests:** `npm test` (node --test, `test/`). Add a test with every change to parsing,
-  matching or state logic. Baseline 2026-10-21: 361 tests, 361 pass, 0 skipped, 0 fail.
+  matching or state logic. Baseline 2026-11-30: 406 tests, 406 pass, 0 skipped, 0 fail.
 - Never read or print `.env`. Secrets are written to it without being displayed.
 - Changes must not affect Plex playback.
 
