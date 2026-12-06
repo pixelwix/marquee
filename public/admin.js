@@ -311,7 +311,9 @@ async function loadPendingBookRequests() {
       img.classList.add('book');
       if (img.getAttribute('src') !== (r.cover || '')) img.src = r.cover || '';
       row.querySelector('.result-title').textContent = `${r.title}${r.author ? ' · ' + r.author : ''}`;
-      const edNote = r.edition && r.edition !== 'produced' ? ` · ${r.edition === 'narrated' ? 'Standard' : 'Either edition'}` : '';
+      const editionLabel = r.editionMismatch ? r.editionMismatchText
+        : { narrated: 'Standard', any: 'Either edition' }[r.edition];
+      const edNote = editionLabel ? ` · ${editionLabel}` : '';
       row.querySelector('.requester-text').textContent = `${r.requestedBy} · ${timeAgo(r.requestedAt)}${edNote}`;
     });
   } catch (e) {

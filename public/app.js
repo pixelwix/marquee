@@ -1306,7 +1306,8 @@ function renderMyBookRequests(books, withLabel) {
   if (!books.length) return '';
   const editionLabel = b => {
     if (b.state === 'available' || b.state === 'downloading') {
-      const ed = b.grabbedEdition || (b.edition === 'any' ? null : b.edition);
+      if (b.editionMismatch) return ` · ${b.editionMismatchText}`;
+      const ed = b.grabbedEdition;
       if (ed === 'produced') return ' · Full cast';
       if (ed === 'narrated') return ' · Standard';
       return '';

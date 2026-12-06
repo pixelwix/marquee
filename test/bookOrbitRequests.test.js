@@ -238,7 +238,7 @@ test('maps BookOrbit request status, including manual handbacks and exposed atte
   axios.get.mock.mockImplementation(async () => ({
     data: item('approved', { failureCode: 'ATTEMPT_LIMIT', failureMeta: { attempts: 3 } })
   }));
-  assert.deepEqual(await orbit.getRequest(41), { id: '41', status: 'stuck', searchAttempts: 3 });
+  assert.deepEqual(await orbit.getRequest(41), { id: '41', status: 'stuck', searchAttempts: 3, releaseTitle: null });
   axios.get.mock.mockImplementation(async () => ({ data: item('unknown') }));
   await assert.rejects(orbit.getRequest(41), /Unexpected BookOrbit request response/);
 });
@@ -305,8 +305,10 @@ test('migrates legacy requests, keeps approval and edition order, and syncs both
   await requests.sync();
   const mine = await requests.listForUser(7);
   assert.deepEqual(mine.map(row => [row.id, row.state, row.searchAttempts]), [[local.id, 'available', null], [1, 'available', 3]]);
+  assert.equal(mine[0].grabbedEdition, null);
+  assert.equal(mine[0].editionMismatch, undefined);
   assert.equal(rmab.listRequests.mock.callCount(), 1);
-  assert.equal(axios.get.mock.callCount(), 1);
+  assert.equal(axios.get.mock.callCount(), 2, 'the list retries detection when the sync had no release title');
   const ready = push.notifyUser.mock.calls.map(call => call.arguments).filter(([, msg]) => msg.title === 'Your book is ready');
   assert.equal(ready.length, 2);
   assert.ok(ready.every(([user]) => user === '7'));
@@ -385,4 +387,64 @@ test('a failed ownership check keeps an owner request pending and retry rejects 
   } finally {
     await new Promise((resolve, reject) => db.close(err => err ? reject(err) : resolve()));
   }
+});
+
+
+test('uses BookOrbit release titles for grabbed editions and ready notifications', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'book-orbit-editions-'));
+  const previous = process.env.SESSION_DB_DIR;
+  process.env.SESSION_DB_DIR = dir;
+  t.after(() => {
+    requests._resetForTests();
+    if (previous === undefined) delete process.env.SESSION_DB_DIR;
+    else process.env.SESSION_DB_DIR = previous;
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  t.mock.method(bridge, 'setEdition', async () => {});
+  t.mock.method(push, 'notifyUser', async () => {});
+  const owner = { id: 8, isOwner: true };
+  const cases = [
+    ['produced', { releaseTitle: 'Project Hail Mary - Andy Weir [M4B]' }, 'narrated', 'Standard grabbed, no full cast found'],
+    ['narrated', { releaseTitle: 'Book [GraphicAudio]' }, 'produced', 'Full cast grabbed, no standard reading found'],
+    ['any', { releaseTitle: 'Book [Full Cast]' }, 'produced'],
+    ['produced', { releaseTitle: 'Book [Dramatized]' }, 'produced'],
+    ['produced', null, null],
+    ['narrated', { releaseTitle: '  ' }, null]
+  ];
+
+  const details = new Map();
+  axios.get.mock.mockImplementation(async url => {
+    assert.ok(details.has(url));
+    return { data: details.get(url) };
+  });
+  for (const [index, [edition, download, grabbed, mismatch]] of cases.entries()) {
+    const id = 50 + index;
+    const asin = `B0000000${id}`;
+    axios.post.mock.mockImplementation(async (url, body) => {
+      if (url === libraryUrl) return libraryPage(body);
+      if (url === availabilityUrl) return { data: [noMatch] };
+      assert.equal(url, base + '/book-requests');
+      return { data: { request: item('grabbed', { id }), subscribed: false } };
+    });
+    const created = await requests.create(owner, { ...book, asin, edition });
+    assert.equal(created.grabbedEdition, null);
+
+    const url = `${base}/book-requests/${id}`;
+    details.set(url, item('downloading', { id, download }));
+    const checkView = view => {
+      assert.equal(view.grabbedEdition, grabbed);
+      assert.equal(view.editionMismatch, mismatch ? true : undefined);
+      assert.equal(view.editionMismatchText, mismatch);
+    };
+    checkView((await requests.listForUser(owner.id)).find(row => row.id === created.id));
+
+    details.set(url, item('available', { id, download }));
+    await requests.sync();
+    const { body, title } = push.notifyUser.mock.calls.at(-1).arguments[1];
+    assert.equal(title, 'Your book is ready');
+    assert.equal(body.includes('no full cast found') || body.includes('no standard reading found'), !!mismatch);
+    if (mismatch) assert.ok(body.endsWith(mismatch));
+    checkView((await requests.listForUser(owner.id)).find(row => row.id === created.id));
+  }
+  assert.equal(push.notifyUser.mock.callCount(), cases.length);
 });
