@@ -1,0 +1,276 @@
+const { test, beforeEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { Readable, PassThrough } = require('node:stream');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const sqlite3 = require('sqlite3');
+const axios = require('axios');
+const requests = require('../lib/bookRequests');
+const orbit = require('../lib/bookOrbitRequests');
+const rmab = require('../lib/rmabClient');
+const bridge = require('../lib/abbBridge');
+const push = require('../lib/pushNotify');
+const abs = require('../lib/absClient');
+const safeMode = require('../lib/safeMode');
+
+const base = 'https://bookorbit.example.com/api/v1';
+const candidate = {
+  provider: 'audible', providerId: 'B000000001', title: 'Book',
+  authors: ['Ada', 'Bea'], narrators: ['Ned', 'Jo'], description: '<p>One &amp; two</p>',
+  coverUrl: 'https://images.example.com/book.jpg', durationSeconds: 5400, publishedYear: 2026,
+  seriesName: 'Series', seriesIndex: '2.5', language: 'english'
+};
+const item = (status, extra) => ({ id: 41, mediaKind: 'audiobook', status, ...extra });
+const submitted = (status, subscribed = false) => ({ data: { request: item(status), subscribed } });
+const noMatch = { ownedBookId: null, existingRequestId: null, existingRequestStatus: null, alreadySubscribed: false };
+const book = { asin: candidate.providerId, title: candidate.title, author: 'Ada', edition: 'narrated' };
+const frame = data => `id: 1\r\ndata: ${JSON.stringify(data)}\r\n\r\n`;
+const sse = chunks => ({ data: Readable.from(chunks), headers: { 'content-type': 'text/event-stream; charset=utf-8' } });
+const deny = () => {
+  throw Object.assign(new Error('stub-key'), {
+    config: { headers: { 'x-api-key': 'stub-key' } },
+    response: { status: 403, data: { errorCode: 'API_KEY_READ_ONLY', message: 'This API key is read-only' } }
+  });
+};
+
+beforeEach(t => {
+  for (const [key, value] of Object.entries({
+    BOOKORBIT_URL: 'https://bookorbit.example.com/', BOOKORBIT_API_KEY: 'stub-key', BOOKORBIT_LIBRARY_ID: '24',
+    RMAB_URL: 'https://rmab.example.com', RMAB_API_TOKEN: 'stub-token'
+  })) {
+    const before = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (before === undefined) delete process.env[key];
+      else process.env[key] = before;
+    });
+  }
+  const unexpected = () => { throw new Error('Unexpected upstream call'); };
+  t.mock.method(axios, 'get', unexpected);
+  t.mock.method(axios, 'post', unexpected);
+  t.mock.method(axios, 'create', unexpected);
+});
+
+test('selects BookOrbit with all three settings and never retries a failed search against RMAB', async t => {
+  t.mock.method(rmab, 'search', async () => ['RMAB']);
+  assert.equal(requests.isConfigured(), true);
+  assert.equal(requests.backendName(), 'BookOrbit');
+  await assert.rejects(requests.search('Book'), { message: 'BookOrbit search failed' });
+  assert.equal(rmab.search.mock.callCount(), 0);
+  delete process.env.BOOKORBIT_LIBRARY_ID;
+  assert.equal(requests.backendName(), 'ReadMeABook');
+  assert.deepEqual(await requests.search('Book'), ['RMAB']);
+  delete process.env.RMAB_API_TOKEN;
+  assert.equal(requests.isConfigured(), false);
+});
+
+test('maps chunked Audible SSE results and annotates available, requested and new books', async () => {
+  const raw = frame(candidate) + frame(candidate) + frame({ ...candidate, providerId: 'B000000002' }) +
+    frame({ ...candidate, providerId: 'B000000003' });
+  axios.get.mock.mockImplementation(async (url, options) => {
+    assert.equal(url, base + '/metadata-fetch/stream');
+    assert.deepEqual(options.params, { title: 'Book Ada', providers: 'audible', mediaKind: 'audiobook' });
+    assert.equal(options.headers['x-api-key'], 'stub-key');
+    assert.ok(options.signal);
+    return sse([raw.slice(0, 18), raw.slice(18)]);
+  });
+  axios.post.mock.mockImplementation(async (url, { items }) => {
+    assert.equal(url, base + '/book-requests/availability');
+    assert.deepEqual(items[0], {
+      title: 'Book', author: 'Ada, Bea', providerKey: 'audible', providerId: 'B000000001', mediaKind: 'audiobook'
+    });
+    assert.equal(items.length, 3);
+    return { data: [{ ...noMatch, ownedBookId: 72 }, { ...noMatch, existingRequestId: 41, existingRequestStatus: 'approved' }, noMatch] };
+  });
+  const results = await orbit.search('Book Ada');
+  assert.deepEqual(results[0], {
+    asin: 'B000000001', title: 'Book', author: 'Ada, Bea', narrator: 'Ned, Jo', narratorCount: 2,
+    cover: candidate.coverUrl, description: 'One & two', year: '2026', language: 'english',
+    series: 'Series #2.5', seriesName: 'Series', seriesPart: '2.5', hours: 1.5, availability: 'available'
+  });
+  assert.deepEqual(results.map(r => r.availability), ['available', 'requested', 'none']);
+});
+
+test('rejects malformed SSE and availability, accepts a genuinely empty stream', async () => {
+  for (const body of ['{}', 'data: {oops}\n\n', frame({ title: 'Incomplete' }), 'event: error\ndata: "private detail"\n\n']) {
+    axios.get.mock.mockImplementation(async () => sse([body]));
+    await assert.rejects(orbit.search('Book'), { message: 'BookOrbit search failed' });
+  }
+  axios.get.mock.mockImplementation(async () => sse([]));
+  assert.deepEqual(await orbit.search('Book'), []);
+  axios.get.mock.mockImplementation(async () => sse([frame(candidate)]));
+  axios.post.mock.mockImplementation(async () => ({ data: [{}] }));
+  await assert.rejects(orbit.search('Book'), /Unexpected BookOrbit availability response/);
+});
+
+test('tries an author search when no title matches, sharing the overall deadline', async () => {
+  let deadline;
+  axios.get.mock.mockImplementation(async (_, { params, signal }) => {
+    if (params.title) {
+      deadline = signal;
+      return sse([]);
+    }
+    assert.equal(signal, deadline);
+    assert.deepEqual(params, { author: 'Ada', providers: 'audible', mediaKind: 'audiobook' });
+    return sse([frame(candidate)]);
+  });
+  axios.post.mock.mockImplementation(async () => ({ data: [noMatch] }));
+  assert.equal((await orbit.search('Ada'))[0].author, 'Ada, Bea');
+  assert.equal(axios.get.mock.callCount(), 2);
+});
+
+test('cancels a stalled SSE body at the overall deadline', async t => {
+  t.mock.method(AbortSignal, 'timeout', ms => {
+    assert.equal(ms, 6000);
+    const controller = new AbortController();
+    setImmediate(() => controller.abort());
+    return controller.signal;
+  });
+  const body = new PassThrough();
+  axios.get.mock.mockImplementation(async (_, { signal }) => {
+    signal.addEventListener('abort', () => body.destroy(new Error('deadline')));
+    return { data: body, headers: { 'content-type': 'text/event-stream' } };
+  });
+  await assert.rejects(orbit.search('Book'), { message: 'BookOrbit search failed' });
+  assert.equal(body.destroyed, true);
+});
+
+test('submits under the key account, accepts join and already-available responses', async () => {
+  for (const [status, state, linked] of [['approved', 'searching', false], ['grabbed', 'downloading', true], ['available', 'available', false]]) {
+    axios.post.mock.mockImplementation(async (url, body, config) => {
+      assert.equal(url, base + '/book-requests');
+      assert.deepEqual(body, {
+        title: 'Book', authors: ['Ada'], mediaKind: 'audiobook',
+        providerKey: 'audible', providerId: 'B000000001',
+        metadataSources: [{ providerKey: 'audible', providerId: 'B000000001', providerLabel: 'Audible' }],
+        targetLibraryId: 24
+      });
+      assert.equal(config.headers['x-api-key'], 'stub-key');
+      return submitted(status, linked);
+    });
+    assert.deepEqual(await orbit.createRequest({ ...book, userId: 99 }), {
+      ok: true, requestId: '41', status: state, searchAttempts: null, linked
+    });
+  }
+  axios.post.mock.mockImplementation(async () => ({ data: { request: item('approved') } }));
+  await assert.rejects(orbit.createRequest(book), /Unexpected BookOrbit submission response/);
+});
+
+test('refuses a read-only key and strips upstream error data', async () => {
+  axios.post.mock.mockImplementation(deny);
+  await assert.rejects(orbit.createRequest(book), err => {
+    assert.deepEqual(Object.keys(err), ['status']);
+    return err.message === 'BookOrbit key is read-only' && err.status === 403;
+  });
+  assert.equal(safeMode.refusal('post', base + '/book-requests/availability'), null);
+  assert.match(safeMode.refusal('post', base + '/book-requests'), /blocked/);
+  assert.match(safeMode.refusal('post', base + '/book-requests/41/cancel'), /blocked/);
+});
+
+test('maps BookOrbit request status, including manual handbacks and exposed attempt counts', async () => {
+  const states = {
+    pending: 'pending', approved: 'searching', searching: 'searching', grabbed: 'downloading',
+    downloading: 'downloading', importing: 'downloading', needs_review: 'downloading',
+    available: 'available', cancelled: 'failed', rejected: 'failed', failed: 'failed'
+  };
+  for (const [status, expected] of Object.entries(states)) {
+    axios.get.mock.mockImplementation(async url => {
+      assert.equal(url, base + '/book-requests/41');
+      return { data: item(status) };
+    });
+    assert.equal((await orbit.getRequest('41')).status, expected);
+  }
+  axios.get.mock.mockImplementation(async () => ({
+    data: item('approved', { failureCode: 'ATTEMPT_LIMIT', failureMeta: { attempts: 3 } })
+  }));
+  assert.deepEqual(await orbit.getRequest(41), { id: '41', status: 'stuck', searchAttempts: 3 });
+  axios.get.mock.mockImplementation(async () => ({ data: item('unknown') }));
+  await assert.rejects(orbit.getRequest(41), /Unexpected BookOrbit request response/);
+});
+
+test('rejects invalid path IDs, invalid ASINs and mismatched response IDs', async () => {
+  for (const bad of ['1/..', '1\n', '-1', '1e2', '0', 2.5, 2147483648, {}]) {
+    await assert.rejects(orbit.getRequest(bad), /Invalid BookOrbit request ID/);
+  }
+  assert.equal(axios.get.mock.callCount(), 0);
+  await assert.rejects(orbit.createRequest({ ...book, asin: book.asin + '\n' }), /Invalid audiobook ASIN/);
+  process.env.BOOKORBIT_LIBRARY_ID = '24?other';
+  await assert.rejects(orbit.createRequest(book), /valid numeric library ID/);
+  assert.equal(axios.post.mock.callCount(), 0);
+  axios.get.mock.mockImplementation(async () => ({ data: item('approved', { id: 42 }) }));
+  await assert.rejects(orbit.getRequest(41), /Unexpected BookOrbit request ID/);
+});
+
+test('migrates legacy requests, keeps approval and edition order, and syncs both backends', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'book-orbit-requests-'));
+  const previous = process.env.SESSION_DB_DIR;
+  process.env.SESSION_DB_DIR = dir;
+  t.after(() => {
+    requests._resetForTests();
+    if (previous === undefined) delete process.env.SESSION_DB_DIR;
+    else process.env.SESSION_DB_DIR = previous;
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  const legacy = new sqlite3.Database(path.join(dir, 'book-requests.sqlite'));
+  await new Promise((resolve, reject) => legacy.exec(`
+    CREATE TABLE book_requests (
+      id INTEGER PRIMARY KEY, user_id TEXT, username TEXT, asin TEXT, title TEXT, author TEXT,
+      narrator TEXT, description TEXT, cover TEXT, status TEXT, rmab_request_id TEXT, rmab_status TEXT,
+      rmab_error TEXT, search_attempts INTEGER, notified INTEGER DEFAULT 0,
+      created_at INTEGER, updated_at INTEGER
+    );
+    INSERT INTO book_requests (id, user_id, asin, title, status, rmab_request_id, rmab_status, created_at)
+      VALUES (1, '7', 'A000000001', 'Legacy Book', 'sent', 'old-req', 'pending', 100);
+  `, err => err ? reject(err) : legacy.close(closeErr => closeErr ? reject(closeErr) : resolve())));
+  t.mock.method(abs, 'fetchLibrary', async () => []);
+  t.mock.method(rmab, 'listRequests', async () => [{ id: 'old-req', status: 'available', searchAttempts: 3 }]);
+  t.mock.method(rmab, 'createRequest', () => { throw new Error('Unexpected RMAB write'); });
+  t.mock.method(push, 'notifyOwners', async () => {});
+  t.mock.method(push, 'notifyUser', async () => {});
+  const order = [];
+  t.mock.method(bridge, 'setEdition', async (_, edition) => { order.push(edition); });
+  axios.post.mock.mockImplementation(async () => { order.push('submit'); return submitted('approved'); });
+  const family = { id: 7, username: 'Family', isOwner: false };
+  const local = await requests.create(family, book);
+  assert.equal(local.state, 'pending');
+  assert.deepEqual(order, []);
+  assert.ok((await requests.openAsinsForUser(7)).has(book.asin));
+  assert.equal((await requests.approve(local.id)).state, 'searching');
+  assert.deepEqual(order, ['narrated', 'submit']);
+  assert.equal(rmab.createRequest.mock.callCount(), 0);
+
+  axios.get.mock.mockImplementation(async () => ({ data: item('available') }));
+  await requests.sync();
+  await requests.sync();
+  const mine = await requests.listForUser(7);
+  assert.deepEqual(mine.map(row => [row.id, row.state, row.searchAttempts]), [[local.id, 'available', null], [1, 'available', 3]]);
+  assert.equal(rmab.listRequests.mock.callCount(), 1);
+  assert.equal(axios.get.mock.callCount(), 1);
+  const ready = push.notifyUser.mock.calls.map(call => call.arguments).filter(([, msg]) => msg.title === 'Your book is ready');
+  assert.equal(ready.length, 2);
+  assert.ok(ready.every(([user]) => user === '7'));
+
+  const owner = { id: 8, username: 'Owner', isOwner: true };
+  axios.post.mock.mockImplementation(deny);
+  await assert.rejects(requests.create(owner, book), /BookOrbit key is read-only/);
+  assert.equal((await requests.listForUser(8))[0].state, 'pending');
+  axios.post.mock.mockImplementation(async () => submitted('available'));
+  assert.equal((await requests.create(owner, book)).state, 'available');
+  assert.equal((await requests.listForUser(8)).length, 1);
+  assert.equal(rmab.createRequest.mock.callCount(), 0);
+
+  const another = await requests.create(family, { ...book, asin: 'B000000009' });
+  axios.post.mock.mockImplementation(async () => submitted('approved'));
+  await requests.approve(another.id);
+  axios.get.mock.mockImplementation(async () => {
+    throw Object.assign(new Error('Deleted'), { response: { status: 404 } });
+  });
+  axios.post.mock.mockImplementation(async (url, { items }) => {
+    assert.equal(url, base + '/book-requests/availability');
+    assert.equal(items[0].providerId, 'B000000009');
+    return { data: [{ ...noMatch, ownedBookId: 72 }] };
+  });
+  await requests.sync();
+  assert.equal((await requests.listForUser(7)).find(row => row.id === another.id).state, 'available');
+});

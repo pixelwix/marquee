@@ -1031,9 +1031,9 @@ function openRequestModal() {
   setRequestKind('video');
 }
 
-// ---------- Books (ReadMeABook) in the request modal ----------
+// ---------- Books in the request modal ----------
 // The Movies & TV | Books toggle only appears when book requests are set up.
-// Books search ReadMeABook (Audible catalog) instead of Overseerr and render
+// Books search the configured Audible catalog and render
 // into their own results list, so the video discover/search flow is untouched.
 let requestKind = 'video';
 let booksEnabled = false;
@@ -1158,11 +1158,11 @@ document.getElementById('book-results').addEventListener('click', async e => {
       for (const part of parts) r = await api('/api/books/request', { method: 'POST', body: JSON.stringify({ ...part, edition }) });
       if (b.parts && bookSuggestionsCache) bookSuggestionsCache = null; // drop it from For You next time
       b.availability = r.state === 'available' ? 'available' : 'requested';
-      btn.querySelector('.btn-label').textContent = r.state === 'pending' ? 'Sent for approval' : bookButtonLabel(b.availability);
+      btn.querySelector('.btn-label').textContent = r.state === 'pending' && !r.requestBackend ? 'Sent for approval' : bookButtonLabel(b.availability);
       myRequestsLoaded = false;
     } catch (err) {
       btn.disabled = false;
-      btn.querySelector('.btn-label').textContent = 'Failed — retry';
+      btn.querySelector('.btn-label').textContent = err.message === 'BookOrbit key is read-only' ? err.message : 'Failed — retry';
     }
     return;
   }
@@ -1250,7 +1250,7 @@ modalTabs[3].btn.addEventListener('click', () => {
 async function loadMyRequests() {
   const listEl = document.getElementById('my-requests-list');
   try {
-    // Book requests (if set up) load alongside; a ReadMeABook problem never
+    // Book requests (if set up) load alongside; an audiobook service problem never
     // hides the movie/TV list.
     const [results, books] = await Promise.all([
       api('/api/overseerr/requests/mine'),
@@ -1289,11 +1289,13 @@ async function loadMyRequests() {
 }
 
 const bookStateText = {
-  pending: () => 'Waiting for approval',
+  pending: b => b.requestBackend ? `Waiting for approval in ${b.requestBackend}` : 'Waiting for approval',
   searching: () => 'Searching',
   downloading: () => 'Downloading',
   available: b => b.backend ? `Available in ${b.backend}` : 'Available',
-  stuck: b => b.needsPick
+  stuck: b => b.requestBackend
+    ? `Stuck — needs a release picked in ${b.requestBackend}${b.searchAttempts ? ` (${b.searchAttempts} searches)` : ''}`
+    : b.needsPick
     ? 'Stuck — releases found, but none passed the quality check (needs a manual pick)'
     : `Stuck — no releases found yet${b.searchAttempts ? ` (${b.searchAttempts} searches)` : ''}`,
   declined: () => 'Declined',

@@ -45,7 +45,9 @@ function card(id, overrides) {
 }
 
 function stubPages(cards) {
-  axios.post.mock.mockImplementation(async (url, { sort, pagination: { page, size } }, config) => {
+  axios.post.mock.mockImplementation(async (url, body, config) => {
+    if (url === origin + '/api/v1/book-requests/availability') return { data: [] };
+    const { sort, pagination: { page, size } } = body;
     assert.equal(url, listUrl);
     assert.deepEqual(sort, [{ field: 'addedAt', dir: 'desc' }]);
     assert.equal(config.headers['x-api-key'], 'test-key');
@@ -132,7 +134,7 @@ test('selects BookOrbit only with all required settings and never fails over on 
   axios.post.mock.mockImplementation(async () => { throw Object.assign(new Error('test-key'), { response: { status: 403 } }); });
   assert.equal(library.backendName(), 'BookOrbit');
   await assert.rejects(library.fetchRecentlyAdded(), { message: 'HTTP 403' });
-  assert.match((await checkAudiobooks()).message, /^BookOrbit:/);
+  assert.match((await checkAudiobooks()).message, /^BookOrbit library:/);
   assert.equal(axios.get.mock.callCount(), 0);
 
   delete process.env.BOOKORBIT_API_KEY;
@@ -196,10 +198,23 @@ test('rejects malformed pages, truncated lists and invalid cards', async () => {
 
 test('names BookOrbit in the health card and allows only the configured safe-mode POST', async () => {
   stubPages([card(1)]);
-  assert.equal((await checkAudiobooks()).detail, 'BookOrbit');
+  assert.equal((await checkAudiobooks()).detail, 'BookOrbit library + Requests via BookOrbit');
   assert.deepEqual(axios.post.mock.calls[0].arguments[1].pagination, { page: 0, size: 1 });
   assert.equal(refusal('post', listUrl), null);
   assert.match(refusal('patch', listUrl), /blocked/);
   assert.match(refusal('post', listUrl + '/facets'), /blocked/);
   assert.match(refusal('post', origin + '/api/v1/libraries/25/books'), /blocked/);
+});
+
+test('reports a read-only request key while the BookOrbit library remains readable', async () => {
+  stubPages([card(1)]);
+  const response = { data: { page: 0, size: 1, total: 1, items: [card(1)] } };
+  axios.post.mock.mockImplementation(async url => {
+    if (url === listUrl) return response;
+    throw Object.assign(new Error('test-key'), { response: { status: 403, data: { errorCode: 'API_KEY_READ_ONLY' } } });
+  });
+  const health = await checkAudiobooks();
+  assert.deepEqual(health, { status: 'error', message: 'Requests via BookOrbit: BookOrbit key is read-only' });
+  assert.equal(axios.post.mock.callCount(), 2);
+  assert.deepEqual(axios.post.mock.calls.find(call => call.arguments[0].endsWith('/availability')).arguments[1], { items: [] });
 });

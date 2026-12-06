@@ -296,10 +296,8 @@ document.getElementById('admin-requests-body').addEventListener('click', async e
   }
 });
 
-// ---------- Pending book requests (ReadMeABook) ----------
-// Family book requests wait in Marquee until approved here; approving sends
-// them to ReadMeABook. The whole section stays hidden when book requests
-// aren't set up (503) or nothing is waiting.
+// ---------- Pending book requests ----------
+// Approval sends the request to the configured audiobook service.
 async function loadPendingBookRequests() {
   const wrap = document.getElementById('admin-book-requests-wrap');
   const body = document.getElementById('admin-book-requests-body');
@@ -336,7 +334,7 @@ document.getElementById('admin-book-requests-body').addEventListener('click', as
     }
   } catch (e) {
     row.querySelectorAll('button').forEach(b => b.disabled = false);
-    btn.querySelector('.btn-label').textContent = action === 'approve' ? 'Retry' : 'Decline';
+    btn.querySelector('.btn-label').textContent = e.message === 'BookOrbit key is read-only' ? e.message : action === 'approve' ? 'Retry' : 'Decline';
   }
 });
 

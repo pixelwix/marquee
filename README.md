@@ -57,16 +57,23 @@ that service actually lives (your LAN, another container, etc). Set
 
 ### Audiobook library
 
-To use BookOrbit for Recently Added, covers, and library-based suggestions, set
-`BOOKORBIT_URL` to the server base URL (omit `/api/v1`), `BOOKORBIT_API_KEY` to a
-read-only API key with viewer access to the library, and `BOOKORBIT_LIBRARY_ID`
-to the numeric library ID. Set `BOOKORBIT_PUBLIC_URL` if viewers should see a
+Set `BOOKORBIT_URL` to the server base URL (omit `/api/v1`),
+`BOOKORBIT_API_KEY` to a read+write API key, and `BOOKORBIT_LIBRARY_ID` to the
+numeric audiobook library ID. Set `BOOKORBIT_PUBLIC_URL` if viewers should see a
 Listen link. Docker Compose uses these settings from the mounted `.env`.
 
-If any of the three required BookOrbit settings is unset, Marquee uses the
-existing `ABS_*` settings. A failing BookOrbit connection leaves the Books row
-hidden and preserves the last saved suggestions. ReadMeABook continues to
-handle requests.
+BookOrbit handles library reads, Audible catalog search, requests and status
+tracking. Marquee still holds family requests for owner approval. BookOrbit
+files all submitted requests under the key's account. Grant both the account and the key Book
+Request Access and Book Request Auto Approve, and give them access to the
+destination library.
+Enable Audible metadata search and configure BookOrbit's automatic fulfilment
+for audiobooks.
+
+Unsetting any required BookOrbit setting restores Audiobookshelf for library reads
+and ReadMeABook for new requests. Existing ReadMeABook requests keep syncing as
+long as ReadMeABook is configured. Existing BookOrbit requests resume syncing
+when BookOrbit is configured again.
 
 ## 2. Build and run
 

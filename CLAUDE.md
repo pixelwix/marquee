@@ -13,7 +13,7 @@ Off by default; the owner enables it in Settings > Newsletter (edition dates, pr
 
 A self-hosted dashboard for a Plex family. Shared users get Now Playing, Recently Added,
 today's episodes, upcoming releases, requests (movies/TV via Overseerr, audiobooks via
-ReadMeABook) and notices. The server owner also gets `/admin`: request approval, issues,
+BookOrbit when configured or ReadMeABook otherwise) and notices. The server owner also gets `/admin`: request approval, issues,
 release search, download queue, indexer health, alerts, disk space, scheduled scripts,
 monthly recap emails, audit log.
 

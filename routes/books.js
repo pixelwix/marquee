@@ -1,35 +1,36 @@
 const express = require('express');
 const requireAuth = require('./requireAuth');
 const requireOwner = require('./requireOwner');
-const rmab = require('../lib/rmabClient');
+const { READ_ONLY_ERROR, validId } = require('../lib/bookOrbitClient');
+const { validAsin } = require('../lib/bookOrbitRequests');
 const bookRequests = require('../lib/bookRequests');
 const rateLimit = require('../lib/rateLimit');
 const router = express.Router();
 
-// Request-a-book (request modal → Books). Hidden in the UI when RMAB isn't
+// Request-a-book (request modal → Books). Hidden in the UI when neither provider is
 // configured; these routes answer 503 in that case.
 const requestLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 30, message: 'Too many requests submitted — try again in a few minutes.' });
 
 // Lets the request modal decide whether to show the Books toggle at all.
-router.get('/enabled', requireAuth, (req, res) => res.json({ enabled: rmab.isConfigured(), editions: require('../lib/abbBridge').isConfigured() }));
+router.get('/enabled', requireAuth, (req, res) => res.json({ enabled: bookRequests.isConfigured(), editions: require('../lib/abbBridge').isConfigured() }));
 
-router.use((req, res, next) => (rmab.isConfigured() ? next() : res.status(503).json({ error: 'Book requests are not set up' })));
+router.use((req, res, next) => (bookRequests.isConfigured() ? next() : res.status(503).json({ error: 'Book requests are not set up' })));
 
 router.get('/search', requireAuth, async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) return res.json([]);
   try {
-    const [results, mine] = await Promise.all([rmab.search(q), bookRequests.openAsinsForUser(req.session.user.id)]);
+    const [results, mine] = await Promise.all([bookRequests.search(q), bookRequests.openAsinsForUser(req.session.user.id)]);
     res.json(results.slice(0, 20).map(r => (r.availability === 'none' && mine.has(r.asin) ? { ...r, availability: 'requested' } : r)));
   } catch (err) {
-    console.error('rmab search error:', err.response?.status || err.message);
+    console.error('book search error:', err.response?.status || err.message);
     res.status(502).json({ error: 'Could not search books' });
   }
 });
 
 router.post('/request', requireAuth, requestLimiter, async (req, res) => {
   const b = req.body || {};
-  if (typeof b.asin !== 'string' || !/^[A-Z0-9]{10}$/.test(b.asin) || typeof b.title !== 'string' || !b.title.trim()) {
+  if (!validAsin(b.asin) || typeof b.title !== 'string' || !b.title.trim()) {
     return res.status(400).json({ error: 'Invalid book' });
   }
   const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -43,7 +44,7 @@ router.post('/request', requireAuth, requestLimiter, async (req, res) => {
     res.json(view);
   } catch (err) {
     console.error('book request error:', err.response?.status || err.message);
-    res.status(502).json({ error: 'Could not submit request' });
+    res.status(502).json({ error: req.session.user.isOwner && err.message === READ_ONLY_ERROR ? READ_ONLY_ERROR : 'Could not submit request' });
   }
 });
 
@@ -75,20 +76,20 @@ router.get('/requests/pending', requireAuth, requireOwner, async (req, res) => {
 
 router.post('/requests/:id/approve', requireAuth, requireOwner, async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid id' });
+  if (!validId(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
   try {
     const view = await bookRequests.approve(id);
     if (!view) return res.status(404).json({ error: 'Not pending' });
     res.json(view);
   } catch (err) {
     console.error('book approve error:', err.response?.status || err.message);
-    res.status(502).json({ error: 'Could not reach ReadMeABook' });
+    res.status(502).json({ error: err.message === READ_ONLY_ERROR ? READ_ONLY_ERROR : `Could not reach ${bookRequests.backendName()}` });
   }
 });
 
 router.post('/requests/:id/decline', requireAuth, requireOwner, async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid id' });
+  if (!validId(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
   const ok = await bookRequests.decline(id).catch(() => null);
   if (!ok) return res.status(404).json({ error: 'Not pending' });
   res.json({ status: 'declined' });

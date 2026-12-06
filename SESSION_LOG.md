@@ -3,6 +3,13 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-05 — v1.84.0 BookOrbit audiobook requests
+
+- BookOrbit now handles Audible search, requests, progress and book-ready pushes when configured. Marquee retains family approval and ABB edition selection. Legacy ReadMeABook IDs keep syncing from ReadMeABook.
+- Verified request contracts against the local BookOrbit 3.12.0 source. Covered both providers, SQLite migration and readiness with offline stubs. No live calls or deploy.
+
+---
+
 ### Session 2026-12-05 — v1.83.1 Audiobook description entities
 
 - Fixed decimal and hexadecimal HTML references in audiobook descriptions, including nonbreaking spaces.
