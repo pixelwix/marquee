@@ -2,6 +2,28 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const abs = require('../lib/absClient');
 
+test('plainText decodes decimal character references', () => {
+  assert.equal(abs.plainText('Rock &#38; Roll&#39;s Caf&#233;'), "Rock & Roll's Café");
+});
+
+test('plainText decodes hex character references including supplementary characters', () => {
+  assert.equal(abs.plainText('Caf&#xe9; &#X1F4DA;'), 'Café 📚');
+});
+
+test('plainText collapses named, decimal, and hex nonbreaking spaces', () => {
+  assert.equal(abs.plainText('&nbsp;One&#160; &#xa0;Two&#160;'), 'One Two');
+});
+
+test('plainText decodes named and numeric references only once', () => {
+  assert.equal(abs.plainText('&amp;lt; &#38;lt; &amp;#160;'), '&lt; &lt; &#160;');
+  assert.equal(abs.plainText('&lt;&quot;&apos;&gt; &amp;'), "<\"'> &");
+});
+
+test('plainText preserves invalid character references without throwing', () => {
+  const invalid = '&#0; &#1114112; &#x110000; &#xD800; &#xZZ;';
+  assert.equal(abs.plainText(invalid), invalid);
+});
+
 // Shape copied from Audiobookshelf 2.37.1's LibraryItem/Book toOldJSONMinified().
 const item = {
   id: 'fe27d655-c8a7-4dc9-8ae4-4a94fd508689',

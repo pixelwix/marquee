@@ -3,6 +3,13 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-05 — v1.83.1 Audiobook description entities
+
+- Fixed decimal and hexadecimal HTML references in audiobook descriptions, including nonbreaking spaces.
+- Added five regression tests. `npm test` passed all 421 tests after an intermittent login-log test failure.
+
+---
+
 ### Session 2026-12-05 — v1.83.0 BookOrbit audiobook library
 
 - Added opt-in BookOrbit reads for Recently Added, covers, Listen links, suggestions, edition matching, and service health. ReadMeABook still handles requests. Unsetting a required BookOrbit setting restores Audiobookshelf.

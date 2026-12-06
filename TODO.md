@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.83.0.**
+committed and pushed when done. **Current version: v1.83.1.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -74,6 +74,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.79.0** — PR test copy: `pr` branch deploys a safe, read-only copy for testing changes
 - **v1.82.0** — Your Year annual viewing recap, share image, and owner announcement controls
 - **v1.83.0** — BookOrbit-backed audiobook library, covers, suggestions, and health
+- **v1.83.1** — fix: decode numeric HTML entities in audiobook descriptions
 
 ---
 
@@ -1078,5 +1079,9 @@ gets versioned as it ships, not reconstructed later.
 - [x] Added a private annual Plex story with viewing totals, favorites, habits, rank, requests, and a shareable PNG.
 - [x] Added an optional Home banner and owner controls for edition dates, viewer previews, and a tested, opt-out announcement.
 - [x] Recaps keep taste cards when most plays can be classified, show titled poster fallbacks, and count watched requests when history supports a match.
+
+## v1.83.1 - Audiobook description entities
+
+- [x] Decode decimal and hexadecimal HTML entities in audiobook descriptions and display nonbreaking spaces as regular spaces.
 
 ## Ideas
