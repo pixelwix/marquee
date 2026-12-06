@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.82.0.**
+committed and pushed when done. **Current version: v1.83.0.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -73,6 +73,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.78.1** — Deploys from GitHub: a push to main goes live automatically
 - **v1.79.0** — PR test copy: `pr` branch deploys a safe, read-only copy for testing changes
 - **v1.82.0** — Your Year annual viewing recap, share image, and owner announcement controls
+- **v1.83.0** — BookOrbit-backed audiobook library, covers, suggestions, and health
 
 ---
 
@@ -763,6 +764,11 @@ gets versioned as it ships, not reconstructed later.
 - [x] Scheduled Scripts shows separate progress for the scoped oversized-movie batch, Reality HEVC, and four-show Library HEVC.
 - [x] Verified completions, queued imports, pending searches, retries, review holds, exclusions, savings and stale reports are distinguished.
 - [x] The movie card follows the selected batch instead of the historical full-library backlog.
+
+## v1.83.0 - BookOrbit audiobook library
+
+- [x] BookOrbit can supply Recently Added audiobooks, covers, Listen links, and the library used for suggestions and edition matching.
+- [x] Settings and service health support BookOrbit. Removing a required BookOrbit setting restores Audiobookshelf.
 
 ## Ideas` section instead of before it. Restored the correct heading and file ordering
 - [x] The background recap-send job now has a startup-time reconciliation sweep (`recapSendLog.reconcileAbandoned()`, called once in `server.js` before any request can claim anything) — if a redeploy interrupts a batch mid-send, every recipient still marked `sending` from a dead process is immediately flipped to `failed` with a clear reason, instead of sitting silently until some unrelated later attempt happens to reclaim it (which, for a given month, might never happen)

@@ -445,14 +445,14 @@ function renderRecentlyWatched() {
 async function loadRecentlyAdded() {
   const body = document.getElementById('recently-added-body');
   try {
-    // Books (Audiobookshelf) load alongside but never block or break the
-    // Plex rows — an ABS outage or missing config just leaves the row out.
+    // The books row loads separately so an audiobook outage leaves Plex available.
     const [data, books] = await Promise.all([
       api('/api/tautulli/recently-added'),
       api('/api/audiobooks/recently-added').catch(() => null)
     ]);
     store.recentlyAdded = data;
     store.recentBooks = books?.items || [];
+    store.audiobookBackend = books?.backend;
 
     const sections = data.all
       ? [{ key: 'all', label: null, items: data.all }]
@@ -462,7 +462,7 @@ async function loadRecentlyAdded() {
           { key: 'anime', label: 'Anime', items: data.anime || [] }
         ].filter(s => s.items.length);
 
-    if (!sections.length || sections.every(s => !s.items.length)) {
+    if (!store.recentBooks.length && sections.every(s => !s.items.length)) {
       body.innerHTML = '<p class="empty-state">Nothing added recently.</p>';
       return;
     }
@@ -1292,7 +1292,7 @@ const bookStateText = {
   pending: () => 'Waiting for approval',
   searching: () => 'Searching',
   downloading: () => 'Downloading',
-  available: () => 'Available in Audiobookshelf',
+  available: b => b.backend ? `Available in ${b.backend}` : 'Available',
   stuck: b => b.needsPick
     ? 'Stuck — releases found, but none passed the quality check (needs a manual pick)'
     : `Stuck — no releases found yet${b.searchAttempts ? ` (${b.searchAttempts} searches)` : ''}`,
@@ -1543,7 +1543,7 @@ const infoModal = document.getElementById('info-modal');
 let infoReportRatingKey = null;
 let infoRequestItem = null; // the search/discover result the info modal is currently showing, if any
 
-function openInfo({ poster, title, badge, meta, overview, stream, ratingKey, request, tabId, series, listenUrl, square }) {
+function openInfo({ poster, title, badge, meta, overview, stream, ratingKey, request, tabId, series, listenUrl, listenBackend, square }) {
   const posterEl = document.getElementById('info-poster');
   posterEl.style.visibility = ''; // undo a previous onerror hide before loading the next poster
   posterEl.src = poster || '';
@@ -1555,6 +1555,7 @@ function openInfo({ poster, title, badge, meta, overview, stream, ratingKey, req
   const listenEl = document.getElementById('info-listen-link');
   listenEl.classList.toggle('hidden', !listenUrl);
   listenEl.href = listenUrl || '#';
+  listenEl.textContent = listenBackend ? `Listen in ${listenBackend}` : 'Listen';
   document.getElementById('info-title').textContent = title || '';
   document.getElementById('info-badge').textContent = badge || '';
   document.getElementById('info-meta').textContent = meta || '';
@@ -2135,7 +2136,7 @@ document.getElementById('recently-added-body').addEventListener('click', e => {
     openInfo({
       poster: b.cover, title: b.title, badge: 'CH.04 · AUDIOBOOK',
       meta: `${b.author ? b.author + ' · ' : ''}${meta}`,
-      overview: b.overview, series: b.series, listenUrl: b.link, square: true
+      overview: b.overview, series: b.series, listenUrl: b.link, listenBackend: store.audiobookBackend, square: true
     });
     return;
   }

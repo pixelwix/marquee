@@ -3,6 +3,13 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-05 — v1.83.0 BookOrbit audiobook library
+
+- Added opt-in BookOrbit reads for Recently Added, covers, Listen links, suggestions, edition matching, and service health. ReadMeABook still handles requests. Unsetting a required BookOrbit setting restores Audiobookshelf.
+- Verified the API against the local compiled reference and exercised both backends with local tests. No live verification or deployment was performed.
+
+---
+
 ### Session 2026-11-30 — v1.82.0 Your Year annual recap
 
 - `6d73dee` + `ac942f3` released to `main` (owner: "fix names and release"). Off by default; owner enables it, previews any viewer, sends a test, then the announcement. Dates default Dec 15 to Jan 15. Audiobooks left out (the ABS key is an ordinary user).

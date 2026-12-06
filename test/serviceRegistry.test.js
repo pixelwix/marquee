@@ -10,6 +10,7 @@ test('serviceRegistry includes audiobooks service with all integration fields', 
   assert.equal(service.label, 'Audiobooks');
 
   const expectedKeys = [
+    'BOOKORBIT_URL', 'BOOKORBIT_API_KEY', 'BOOKORBIT_LIBRARY_ID', 'BOOKORBIT_PUBLIC_URL',
     'ABS_URL', 'ABS_API_KEY', 'ABS_LIBRARY_ID', 'ABS_PUBLIC_URL',
     'RMAB_URL', 'RMAB_API_TOKEN',
     'ABB_BRIDGE_URL', 'ABB_BRIDGE_TOKEN'
@@ -19,6 +20,7 @@ test('serviceRegistry includes audiobooks service with all integration fields', 
 });
 
 test('audiobook API keys and tokens are detected as secret keys', () => {
+  assert.equal(isSecretKey('BOOKORBIT_API_KEY'), true);
   assert.equal(isSecretKey('ABS_API_KEY'), true);
   assert.equal(isSecretKey('RMAB_API_TOKEN'), true);
   assert.equal(isSecretKey('ABB_BRIDGE_TOKEN'), true);

@@ -55,6 +55,19 @@ that service actually lives (your LAN, another container, etc). Set
 `SITE_NAME` if you want the dashboard to show your own name instead of
 "Marquee".
 
+### Audiobook library
+
+To use BookOrbit for Recently Added, covers, and library-based suggestions, set
+`BOOKORBIT_URL` to the server base URL (omit `/api/v1`), `BOOKORBIT_API_KEY` to a
+read-only API key with viewer access to the library, and `BOOKORBIT_LIBRARY_ID`
+to the numeric library ID. Set `BOOKORBIT_PUBLIC_URL` if viewers should see a
+Listen link. Docker Compose uses these settings from the mounted `.env`.
+
+If any of the three required BookOrbit settings is unset, Marquee uses the
+existing `ABS_*` settings. A failing BookOrbit connection leaves the Books row
+hidden and preserves the last saved suggestions. ReadMeABook continues to
+handle requests.
+
 ## 2. Build and run
 
 ```bash

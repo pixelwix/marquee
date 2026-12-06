@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     # No env_file directive — server.js's own `require('dotenv').config()`
     # already reads /app/.env directly at startup (see the bind mount
-    # below), so an env_file: here would be pure duplication. Worth knowing
+    # below), including ABS_* and BOOKORBIT_* settings, so an env_file: here would be pure duplication. Worth knowing
     # if you deploy this via Portainer specifically: Portainer's own
     # container typically can't see arbitrary host paths (only its own data
     # volume + the Docker socket), so an env_file: at an absolute host path
