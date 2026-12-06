@@ -3,6 +3,16 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-06 — BookOrbit takes over audiobooks (v1.84.1 to v1.84.3, retire Audiobookshelf and ReadMeABook)
+
+- **Goal**: Move audiobook library, requests and sign-in to BookOrbit and retire Audiobookshelf (ABS) and ReadMeABook (RMAB).
+- **Releases**: v1.84.1 ASIN ownership check (search marks owned books available, sends refuse owned books, library check failure leaves the request pending). v1.84.2 grabbed edition read from BookOrbit's release title, never assumed from the request, with a "Standard grabbed, no full cast found" mismatch note in My Requests and the ready push (migration clears old guessed values). v1.84.3 loginLog `record()` resolves after the insert (fixed a flaky test).
+- **Infrastructure (CT108, not in this repo)**: plex-sso gateway on its own subdomain as BookOrbit's only sign-in (OIDC provider `plex`, `OIDC_ALLOW_LOCAL_ISSUERS=true`, `DISABLE_LOCAL_AUTH=true`); the old books subdomain now 307-redirects to the BookOrbit subdomain (labels on the BookOrbit app, backup `docker-compose.yml.bak-20261205-redirect`); ABS (with the theme proxy) and RMAB stopped, not deleted; backups in CT108 `/root/backups/retire-20261205/`. Marquee's BookOrbit key is read and write with Request books only (no auto-approve), so each request needs Approve in BookOrbit.
+- **Validation**: live end-to-end test with Project Hail Mary (search, request, approve, download, import, available in about 90 s; Marquee status followed after a sync). Two Sarah J. Maas requests re-filed in BookOrbit (#11, #12, pending approval); Marquee request DB backup `book-requests.sqlite.bak-20261205-refile`. `npm test` 436 of 436; 8 clean consecutive runs after the loginLog fix.
+- **Next steps / Handover**: owner to Approve the two Maas requests in BookOrbit; row #13 (Dramatized Adaptation of Splintered Harmony) still points at RMAB and is stuck, ask whether to re-file or close; Marquee health card text still mentions ReadMeABook; Uptime Kuma or dashboard may alert on the old ABS subdomain; remove references and delete ABS/RMAB data after a month; owner not yet asked about auto-approve on the key.
+
+---
+
 ### Session 2026-12-05 — v1.84.0 BookOrbit audiobook requests
 
 - BookOrbit now handles Audible search, requests, progress and book-ready pushes when configured. Marquee retains family approval and ABB edition selection. Legacy ReadMeABook IDs keep syncing from ReadMeABook.
