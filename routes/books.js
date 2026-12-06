@@ -2,7 +2,7 @@ const express = require('express');
 const requireAuth = require('./requireAuth');
 const requireOwner = require('./requireOwner');
 const { READ_ONLY_ERROR, validId } = require('../lib/bookOrbitClient');
-const { validAsin } = require('../lib/bookOrbitRequests');
+const { validAsin, LIBRARY_CHECK_ERROR } = require('../lib/bookOrbitRequests');
 const bookRequests = require('../lib/bookRequests');
 const rateLimit = require('../lib/rateLimit');
 const router = express.Router();
@@ -44,7 +44,8 @@ router.post('/request', requireAuth, requestLimiter, async (req, res) => {
     res.json(view);
   } catch (err) {
     console.error('book request error:', err.response?.status || err.message);
-    res.status(502).json({ error: req.session.user.isOwner && err.message === READ_ONLY_ERROR ? READ_ONLY_ERROR : 'Could not submit request' });
+    const knownError = req.session.user.isOwner && [READ_ONLY_ERROR, LIBRARY_CHECK_ERROR].includes(err.message);
+    res.status(502).json({ error: knownError ? err.message : 'Could not submit request' });
   }
 });
 
@@ -83,7 +84,8 @@ router.post('/requests/:id/approve', requireAuth, requireOwner, async (req, res)
     res.json(view);
   } catch (err) {
     console.error('book approve error:', err.response?.status || err.message);
-    res.status(502).json({ error: err.message === READ_ONLY_ERROR ? READ_ONLY_ERROR : `Could not reach ${bookRequests.backendName()}` });
+    const knownError = [READ_ONLY_ERROR, LIBRARY_CHECK_ERROR].includes(err.message);
+    res.status(502).json({ error: knownError ? err.message : `Could not reach ${bookRequests.backendName()}` });
   }
 });
 

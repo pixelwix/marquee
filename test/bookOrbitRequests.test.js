@@ -8,6 +8,7 @@ const sqlite3 = require('sqlite3');
 const axios = require('axios');
 const requests = require('../lib/bookRequests');
 const orbit = require('../lib/bookOrbitRequests');
+const orbitClient = require('../lib/bookOrbitClient');
 const rmab = require('../lib/rmabClient');
 const bridge = require('../lib/abbBridge');
 const push = require('../lib/pushNotify');
@@ -35,6 +36,7 @@ const deny = () => {
 };
 
 beforeEach(t => {
+  orbitClient.resetCache();
   for (const [key, value] of Object.entries({
     BOOKORBIT_URL: 'https://bookorbit.example.com/', BOOKORBIT_API_KEY: 'stub-key', BOOKORBIT_LIBRARY_ID: '24',
     RMAB_URL: 'https://rmab.example.com', RMAB_API_TOKEN: 'stub-token'
@@ -50,6 +52,56 @@ beforeEach(t => {
   t.mock.method(axios, 'get', unexpected);
   t.mock.method(axios, 'post', unexpected);
   t.mock.method(axios, 'create', unexpected);
+});
+
+const libraryUrl = base + '/libraries/24/books';
+const availabilityUrl = base + '/book-requests/availability';
+const ownedCard = {
+  id: 72, title: 'Book: Series, Book 1 (Unabridged)', authors: ['Ada'], narrators: [],
+  seriesName: null, seriesIndex: null, publishedYear: null,
+  addedAt: '2026-12-01T00:00:00Z', updatedAt: null, hasCover: false,
+  files: [{ format: 'm4b', role: 'primary' }]
+};
+const libraryPage = ({ pagination }, items = []) => ({ data: { ...pagination, total: items.length, items } });
+const ownedDetail = { data: { id: 72, description: null, audioMetadata: null, providerIds: { audible: book.asin } } };
+
+test('search and ownership checks reuse the library ASIN despite a different title', async () => {
+  axios.get.mock.mockImplementation(async url => {
+    if (url === base + '/books/72') return ownedDetail;
+    assert.equal(url, base + '/metadata-fetch/stream');
+    return sse([frame(candidate), frame({ ...candidate, providerId: 'B000000002' })]);
+  });
+  axios.post.mock.mockImplementation(async (url, body) => {
+    if (url === libraryUrl) return libraryPage(body, [ownedCard]);
+    assert.equal(url, availabilityUrl);
+    return { data: [noMatch, { ...noMatch, existingRequestId: 41, existingRequestStatus: 'approved' }] };
+  });
+  const [results, owned] = await Promise.all([orbit.search('Book'), orbit.findOwnedBook(book)]);
+  assert.equal(owned, true);
+  assert.deepEqual(results.map(r => r.availability), ['available', 'requested']);
+  assert.equal(await orbit.findOwnedBook(book), true);
+  assert.equal(axios.post.mock.calls.filter(call => call.arguments[0] === libraryUrl).length, 1);
+  assert.equal(axios.get.mock.calls.filter(call => call.arguments[0] === base + '/books/72').length, 1);
+});
+
+test('library ownership beats a BookOrbit request match and search falls back when details fail', async () => {
+  let detailFails = true;
+  axios.get.mock.mockImplementation(async url => {
+    if (url === base + '/books/72') {
+      if (detailFails) throw new Error('detail failure');
+      return ownedDetail;
+    }
+    assert.equal(url, base + '/metadata-fetch/stream');
+    return sse([frame(candidate)]);
+  });
+  axios.post.mock.mockImplementation(async (url, body) => {
+    if (url === libraryUrl) return libraryPage(body, [ownedCard]);
+    assert.equal(url, availabilityUrl);
+    return { data: [{ ...noMatch, existingRequestId: 41, existingRequestStatus: 'approved' }] };
+  });
+  assert.equal((await orbit.search('Book'))[0].availability, 'requested');
+  detailFails = false;
+  assert.equal((await orbit.search('Book'))[0].availability, 'available');
 });
 
 test('selects BookOrbit with all three settings and never retries a failed search against RMAB', async t => {
@@ -75,8 +127,10 @@ test('maps chunked Audible SSE results and annotates available, requested and ne
     assert.ok(options.signal);
     return sse([raw.slice(0, 18), raw.slice(18)]);
   });
-  axios.post.mock.mockImplementation(async (url, { items }) => {
-    assert.equal(url, base + '/book-requests/availability');
+  axios.post.mock.mockImplementation(async (url, body) => {
+    if (url === libraryUrl) return libraryPage(body);
+    const { items } = body;
+    assert.equal(url, availabilityUrl);
     assert.deepEqual(items[0], {
       title: 'Book', author: 'Ada, Bea', providerKey: 'audible', providerId: 'B000000001', mediaKind: 'audiobook'
     });
@@ -228,9 +282,15 @@ test('migrates legacy requests, keeps approval and edition order, and syncs both
   t.mock.method(rmab, 'createRequest', () => { throw new Error('Unexpected RMAB write'); });
   t.mock.method(push, 'notifyOwners', async () => {});
   t.mock.method(push, 'notifyUser', async () => {});
+  const submitWith = submit => async (url, body) => {
+    if (url === libraryUrl) return libraryPage(body);
+    if (url === availabilityUrl) return { data: [noMatch] };
+    assert.equal(url, base + '/book-requests');
+    return submit();
+  };
   const order = [];
   t.mock.method(bridge, 'setEdition', async (_, edition) => { order.push(edition); });
-  axios.post.mock.mockImplementation(async () => { order.push('submit'); return submitted('approved'); });
+  axios.post.mock.mockImplementation(submitWith(() => { order.push('submit'); return submitted('approved'); }));
   const family = { id: 7, username: 'Family', isOwner: false };
   const local = await requests.create(family, book);
   assert.equal(local.state, 'pending');
@@ -252,25 +312,77 @@ test('migrates legacy requests, keeps approval and edition order, and syncs both
   assert.ok(ready.every(([user]) => user === '7'));
 
   const owner = { id: 8, username: 'Owner', isOwner: true };
-  axios.post.mock.mockImplementation(deny);
+  axios.post.mock.mockImplementation(submitWith(deny));
   await assert.rejects(requests.create(owner, book), /BookOrbit key is read-only/);
   assert.equal((await requests.listForUser(8))[0].state, 'pending');
-  axios.post.mock.mockImplementation(async () => submitted('available'));
+  axios.post.mock.mockImplementation(submitWith(() => submitted('available')));
   assert.equal((await requests.create(owner, book)).state, 'available');
   assert.equal((await requests.listForUser(8)).length, 1);
   assert.equal(rmab.createRequest.mock.callCount(), 0);
 
   const another = await requests.create(family, { ...book, asin: 'B000000009' });
-  axios.post.mock.mockImplementation(async () => submitted('approved'));
+  axios.post.mock.mockImplementation(submitWith(() => submitted('approved')));
   await requests.approve(another.id);
   axios.get.mock.mockImplementation(async () => {
     throw Object.assign(new Error('Deleted'), { response: { status: 404 } });
   });
-  axios.post.mock.mockImplementation(async (url, { items }) => {
-    assert.equal(url, base + '/book-requests/availability');
+  axios.post.mock.mockImplementation(async (url, body) => {
+    if (url === libraryUrl) return libraryPage(body);
+    const { items } = body;
+    assert.equal(url, availabilityUrl);
     assert.equal(items[0].providerId, 'B000000009');
     return { data: [{ ...noMatch, ownedBookId: 72 }] };
   });
   await requests.sync();
   assert.equal((await requests.listForUser(7)).find(row => row.id === another.id).state, 'available');
+});
+
+test('a failed ownership check keeps an owner request pending and retry rejects an owned ASIN', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'book-orbit-ownership-'));
+  const previous = process.env.SESSION_DB_DIR;
+  process.env.SESSION_DB_DIR = dir;
+  t.after(() => {
+    requests._resetForTests();
+    if (previous === undefined) delete process.env.SESSION_DB_DIR;
+    else process.env.SESSION_DB_DIR = previous;
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  t.mock.method(bridge, 'setEdition', async () => {});
+  const owner = { id: 8, username: 'Owner', isOwner: true };
+  axios.post.mock.mockImplementation(async url => {
+    assert.equal(url, libraryUrl);
+    throw new Error('Library unavailable');
+  });
+  await assert.rejects(requests.create(owner, book), { message: orbit.LIBRARY_CHECK_ERROR });
+  const [pending] = await requests.listPending();
+  assert.equal(pending.state, 'pending');
+
+  axios.post.mock.mockImplementation(async (url, body) => {
+    assert.equal(url, libraryUrl);
+    return libraryPage(body, [ownedCard]);
+  });
+  // A missing detail is also an incomplete ownership check.
+  await assert.rejects(requests.create(owner, book), { message: orbit.LIBRARY_CHECK_ERROR });
+  assert.equal((await requests.listPending())[0].id, pending.id);
+
+  axios.get.mock.mockImplementation(async url => {
+    assert.equal(url, base + '/books/72');
+    return ownedDetail;
+  });
+  const rejected = await requests.create(owner, book);
+  assert.equal(rejected.id, pending.id);
+  assert.equal(rejected.state, 'available');
+  assert.deepEqual(await requests.listPending(), []);
+  assert.equal(bridge.setEdition.mock.callCount(), 0);
+  assert.deepEqual(axios.post.mock.calls.map(call => call.arguments[0]), [libraryUrl, libraryUrl]);
+  const db = new sqlite3.Database(path.join(dir, 'book-requests.sqlite'), sqlite3.OPEN_READONLY);
+  try {
+    const row = await new Promise((resolve, reject) => db.get(
+      'SELECT status, rmab_error, bo_request_id FROM book_requests WHERE id=?', [pending.id],
+      (err, result) => err ? reject(err) : resolve(result)
+    ));
+    assert.deepEqual(row, { status: 'rejected', rmab_error: 'AlreadyAvailable', bo_request_id: null });
+  } finally {
+    await new Promise((resolve, reject) => db.close(err => err ? reject(err) : resolve()));
+  }
 });
