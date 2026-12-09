@@ -63,21 +63,28 @@
 <div class="admin-layout">
   <nav class="admin-nav" id="admin-nav" aria-label="Admin sections">
     <a href="#overview" data-nav="overview">Overview</a>
+    <div class="nav-group">Library</div>
     <a href="#requests" data-nav="requests">Requests &amp; Issues</a>
     <a href="#library" data-nav="library">Library &amp; Downloads</a>
-    <button type="button" id="admin-nav-settings" class="admin-nav-settings">System</button>
+    <div class="nav-group">System</div>
     <a href="#services" data-nav="services">Services &amp; Health</a>
     <a href="#status" data-nav="status">System Status</a>
+    <a href="#scripts" data-nav="scripts">Scheduled Scripts</a>
+    <a href="#audit" data-nav="audit">Audit Log</a>
+    <div class="nav-group">People &amp; content</div>
     <a href="#people" data-nav="people">Sign-ins &amp; Invites</a>
     <a href="#notice" data-nav="notice">Notice Board</a>
     <a href="#newsletter" data-nav="newsletter">Newsletter</a>
-    <a href="#scripts" data-nav="scripts">Scheduled Scripts</a>
-    <a href="#audit" data-nav="audit">Audit Log</a>
     <a href="#privacy" data-nav="privacy">Privacy &amp; Visibility</a>
   </nav>
   <div class="admin-main">
   <!-- BENTO GRID -->
   <div class="bento">
+
+    <section class="overview-greet span4" id="overview-greet" data-section="overview">
+      <div><h2 id="greet-title">Checking the stack&hellip;</h2><p id="greet-sub">&nbsp;</p></div>
+      <label class="overview-search"><span aria-hidden="true">&#8981;</span><input id="overview-search" type="search" placeholder="Search your library" autocomplete="off" aria-label="Search your library"><kbd>/</kbd></label>
+    </section>
 
     <section class="card span4 overview-strip" id="overview-strip" data-section="overview" aria-label="Status summary">
       <a class="strip-tile" href="#overview"><span class="strip-k">Needs attention</span><span class="strip-v" id="strip-alerts">&mdash;</span><span class="strip-s" id="strip-alerts-s">&nbsp;</span></a>
@@ -93,6 +100,15 @@
         <button id="dismiss-all-alerts-btn" class="pill-btn"><span class="state-dot"></span>Dismiss All</button>
       </div>
       <div id="alerts-body"><p class="empty-state">Loading…</p></div>
+    </section>
+
+    <section class="card span2" id="panel-waiting" data-section="overview">
+      <div class="card-label"><span class="chan">CH.07</span> Waiting on you</div>
+      <div id="waiting-body"><p class="empty-state">Loading&hellip;</p></div>
+    </section>
+    <section class="card span2" id="panel-health" data-section="overview">
+      <div class="card-label"><span class="chan">CH.06</span> Health</div>
+      <div id="health-body"><p class="empty-state">Loading&hellip;</p></div>
     </section>
 
     <section class="card span4" id="panel-admin" data-section="requests">

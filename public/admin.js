@@ -704,6 +704,7 @@ function releaseAlertGroup(row) {
 
 function updateAlertRow(row, a) {
   row.dataset.key = a.key;
+  row.dataset.severity = a.severity || '';
   applyAlertGroup(row, a);
   const icon = appIconInfo(a.app);
   const iconEl = row.querySelector('.app-icon');
@@ -3842,7 +3843,6 @@ document.getElementById('theme-grid').addEventListener('click', e => {
   // Re-shows (and so re-runs the page's loader, e.g. the health check) when already there.
   function go(sec) { if (location.hash === '#' + sec) show(); else location.hash = sec; }
   window.addEventListener('hashchange', show);
-  document.getElementById('admin-nav-settings').addEventListener('click', () => go('services'));
   document.getElementById('open-settings-btn').addEventListener('click', () => go('services'));
   document.getElementById('strip-scripts-tile')?.addEventListener('click', () => go('scripts'));
   show();
@@ -4007,4 +4007,95 @@ const adminPanelTabs = (function adminPanelTabs() {
   ['admin-book-requests-wrap', 'view-wanted-btn']
     .forEach(id => { const el = byId(id); if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] }); });
   recount();
+})();
+
+
+// ---- Rich Overview (v1.93.0): greeting, status tiles, Waiting on you, Health ----
+let overviewServices = null, overviewIndexers = null;
+function overviewGreeting() {
+  const t = document.getElementById('greet-title'), s = document.getElementById('greet-sub');
+  if (!t || !stripData.alerts) return;
+  const errs = stripData.alerts.filter(x => x.severity === 'error').length;
+  const warn = stripData.alerts.length - errs;
+  const waiting = (stripData.pending || []).length + (stripData.books || []).length + (stripData.issues || []).length;
+  const need = stripData.alerts.length + waiting;
+  t.textContent = need ? `${need} ${need === 1 ? 'thing needs' : 'things need'} you` : 'All clear';
+  const date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const bits = [];
+  if (errs) bits.push(plural(errs, 'error', 'errors'));
+  if (warn) bits.push(plural(warn, 'warning', 'warnings'));
+  if (waiting) bits.push(plural(waiting, 'request or issue waiting', 'requests or issues waiting'));
+  s.textContent = `${date} \u00b7 ${bits.length ? bits.join(', ') : 'everything is running'}`;
+}
+function overviewWaiting() {
+  const body = document.getElementById('waiting-body');
+  if (!body || !['pending', 'issues'].every(k => stripData[k])) return;
+  const rows = [
+    ...stripData.pending.map(r => ({ tag: r.mediaType === 'tv' ? 'TV' : 'Movie', title: r.title, sub: `${r.requestedBy} \u00b7 ${timeAgo(r.requestedAt)}` })),
+    ...(stripData.books || []).map(r => ({ tag: 'Audiobook', title: r.title, sub: `${r.requestedBy} \u00b7 ${timeAgo(r.requestedAt)}` })),
+    ...stripData.issues.map(r => ({ tag: 'Issue', title: r.title, sub: `${r.reportedBy} \u00b7 ${r.issueType} \u00b7 ${timeAgo(r.reportedAt)}`, warn: true }))
+  ];
+  if (!rows.length) { body.innerHTML = '<p class="empty-state">Nothing is waiting on you.</p>'; return; }
+  const shown = rows.slice(0, 5);
+  body.innerHTML = shown.map(r => `<div class="ov-row">
+      <span class="ov-tag${r.warn ? ' warn' : ''}">${escapeHtml(r.tag)}</span>
+      <div class="ov-main"><div class="ov-title">${escapeHtml(r.title || 'Unknown title')}</div><div class="ov-sub">${escapeHtml(r.sub)}</div></div>
+      <a class="pill-btn" href="#requests">Review</a></div>`).join('')
+    + (rows.length > shown.length ? `<a class="ov-more" href="#requests">+${rows.length - shown.length} more in Requests &amp; Issues</a>` : '');
+}
+function overviewHealth() {
+  const body = document.getElementById('health-body');
+  if (!body) return;
+  const rows = [];
+  if (overviewServices) {
+    const cfg = overviewServices.filter(s => (s.health || {}).status !== 'unconfigured');
+    const bad = cfg.filter(s => s.health.status !== 'online');
+    rows.push({ name: 'Services', state: bad.length ? 'bad' : 'ok', text: bad.length ? `${bad.length} down: ${bad.slice(0, 2).map(s => s.name || s.key).join(', ')}` : `${cfg.length} online`, href: '#services' });
+  }
+  if (overviewIndexers) {
+    const bad = overviewIndexers.filter(i => !i.healthy);
+    rows.push({ name: 'Indexers', state: bad.length ? 'warn' : 'ok', text: bad.length ? `${bad.length} failing: ${bad.slice(0, 2).map(i => i.name).join(', ')}` : `${overviewIndexers.length} healthy`, href: '#library' });
+  }
+  if (stripData.scripts) {
+    const look = stripData.scripts.filter(scriptNeedsLook).length;
+    rows.push({ name: 'Scheduled scripts', state: look ? 'warn' : 'ok', text: look ? `${look} need a look` : `${stripData.scripts.length} running fine`, href: '#scripts' });
+  }
+  if (!rows.length) return;
+  body.innerHTML = rows.map(r => `<a class="ov-row ov-health" href="${r.href}"><span class="ov-led ${r.state}"></span><div class="ov-main"><div class="ov-title">${escapeHtml(r.name)}</div></div><span class="ov-chip ${r.state}">${escapeHtml(r.text)}</span></a>`).join('');
+}
+const _renderStrip = renderStrip;
+renderStrip = function () {
+  _renderStrip();
+  document.querySelectorAll('.overview-strip .strip-v').forEach(v => {
+    const tile = v.closest('.strip-tile');
+    const st = /\b(bad|warn|ok)\b/.exec(v.className);
+    if (tile) tile.dataset.state = st ? st[1] : '';
+  });
+  overviewGreeting(); overviewWaiting(); overviewHealth();
+};
+async function refreshOverviewHealth() {
+  try { overviewServices = await api('/api/settings/services'); } catch (e) { /* keep last */ }
+  try { overviewIndexers = await api('/api/prowlarr/indexers'); } catch (e) { /* keep last */ }
+  overviewHealth();
+}
+refreshOverviewHealth();
+setInterval(() => { if (!document.hidden) refreshOverviewHealth(); }, 300000);
+// Search box: jumps to Library & Downloads > Search & add and runs the library search.
+(function overviewSearch() {
+  const box = document.getElementById('overview-search');
+  if (!box) return;
+  box.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !box.value.trim()) return;
+    const q = box.value.trim();
+    location.hash = '#library';
+    document.getElementById('admin-tab-search')?.click();
+    const lib = document.getElementById('library-search-input');
+    lib.value = q;
+    lib.dispatchEvent(new Event('input', { bubbles: true }));
+    lib.focus();
+    box.value = '';
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && location.hash.replace('#', '') in { '': 1, overview: 1 }) { e.preventDefault(); box.focus(); }
+  });
 })();

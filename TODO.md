@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.92.1.**
+committed and pushed when done. **Current version: v1.93.0.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -86,6 +86,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.87.0** — stuck audiobook requests flagged for the admin
 - **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
 - **v1.88.0** — Audiobooks get their own dashboard panel; panel numbers follow what is showing
+- **v1.93.0** — admin Overview made richer: greeting, status-coloured tiles, Waiting on you list, Health card, severity stripes, grouped navigation, library search box
 - **v1.92.1** — admin: Stream Origins panel retired from the admin page
 - **v1.92.0** — admin redesign: Settings tabs are now sidebar pages, Requests and Library panels are tabbed, related alerts group under one row
 - **v1.91.0** — admin: Overview summary strip (needs attention, waiting on you, streams, scripts) and nav count badges
@@ -834,6 +835,11 @@ gets versioned as it ships, not reconstructed later.
 ## v1.88.0 - Audiobooks panel
 
 - [x] The Books row moved out of Recently Added into its own "Audiobooks" panel (hidden when there are none; an audiobook outage still leaves Recently Added alone). Panels after Recently Added are numbered over whichever are showing, from CH.05.
+
+## v1.93.0 - Richer Overview
+
+- [x] The admin Overview now matches the approved mockup, in the site's own style: a greeting line ("N things need you" with the breakdown), tiles with a status-coloured top edge, a Waiting on you list (requests, audiobooks, issues; Review goes to Requests & Issues), a Health card (services, indexers, scripts), a coloured severity stripe on each alert, a library search box (press / to focus; Enter opens Library > Search & add), and grouped sidebar navigation (Library, System, People & content).
+- [x] Left out on purpose: trend lines on tiles (no real history behind them) and a Storage card (the masthead already shows disk space).
 
 ## v1.92.1 - Stream Origins retired
 
