@@ -554,7 +554,7 @@ function autofixAction(a) {
       confirm: `Remove ${n} dead torrent${n === 1 ? '' : 's'}? Their downloaded files (already unreachable — that's why they're flagged) are removed along with them.`,
     };
   }
-  if (a.actionData?.type === 'arr-force-import') {
+  if (a.actionData?.type === 'arr-force-import' && a.importHint?.forceAllowed !== false) {
     return {
       kind: 'arr-force-import', endpoint: 'arr-force-import', label: 'Force import', busyLabel: 'Importing…',
       confirm: 'Force this import through despite the rejection? It re-affirms the match Sonarr/Radarr already found — no blocklist, no file deletion.',
@@ -602,6 +602,7 @@ function createAlertRow(a) {
     <div class="result-info">
       <div class="result-title"><span class="alert-dot"></span><span class="alert-title-text"></span></div>
       <div class="pending-requester"><span class="requester-text"></span></div>
+      <div class="import-hint hidden" style="font-weight:600"></div>
       <div class="issue-message hidden"></div>
       <div class="alert-file-list-block hidden">
         <div class="alert-file-list-head">
@@ -677,6 +678,11 @@ function updateAlertRow(row, a) {
   const msgEl = row.querySelector('.issue-message');
   if (summary) { msgEl.textContent = summary; msgEl.classList.remove('hidden'); }
   else msgEl.classList.add('hidden');
+  const hintEl = row.querySelector('.import-hint');
+  if (a.importHint) {
+    hintEl.textContent = `${a.importHint.label}: ${a.importHint.guidance}`;
+    hintEl.classList.remove('hidden');
+  } else hintEl.classList.add('hidden');
 
   // Re-checked every poll, not just at row creation — the hash list this button
   // acts on can genuinely change between polls (e.g. one torrent's problem

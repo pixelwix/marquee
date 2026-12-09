@@ -8,6 +8,7 @@ const cliproxyClient = require('../lib/cliproxyClient');
 const downloadClientTest = require('../lib/downloadClientTest');
 const qbittorrent = require('../lib/qbittorrent');
 const arrForceImport = require('../lib/arrForceImport');
+const { classifyImportBlock } = require('../lib/importBlockReason');
 const rateLimit = require('../lib/rateLimit');
 const router = express.Router();
 
@@ -96,7 +97,8 @@ router.post('/ingest', async (req, res) => {
 
 router.get('/', requireAuth, requireOwner, async (req, res) => {
   try {
-    res.json(await alerts.listOpen());
+    const rows = await alerts.listOpen();
+    res.json(rows.map(a => (a.source === 'import' ? { ...a, importHint: classifyImportBlock(a.detail) } : a)));
   } catch (err) {
     console.error('alerts read error', err.message);
     res.status(502).json({ error: 'Could not read alerts' });
@@ -252,6 +254,9 @@ router.post('/:key/actions/arr-force-import', requireAuth, requireOwner, suggest
     const ad = alert?.actionData;
     if (!alert || ad?.type !== 'arr-force-import' || !['sonarr', 'radarr'].includes(ad.app) || !ad.downloadId) {
       return res.status(400).json({ error: 'No force-import action available for this alert' });
+    }
+    if (!classifyImportBlock(alert.detail).forceAllowed) {
+      return res.status(400).json({ error: 'Force import is not allowed: the release contains an executable file and is likely unsafe. Remove it in Sonarr/Radarr instead.' });
     }
     const result = await arrForceImport.run(ad.app, ad.downloadId);
     if (!result.imported) {
