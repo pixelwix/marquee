@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.90.0.**
+committed and pushed when done. **Current version: v1.91.0.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -86,6 +86,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.87.0** — stuck audiobook requests flagged for the admin
 - **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
 - **v1.88.0** — Audiobooks get their own dashboard panel; panel numbers follow what is showing
+- **v1.91.0** — admin: Overview summary strip (needs attention, waiting on you, streams, scripts) and nav count badges
 - **v1.90.0** — admin: section navigation (sidebar on desktop, scrolling pills on phones) splits the long page into Overview, Requests, Library and Origins
 - **v1.89.1** — fix: Scheduled Scripts rows stay collapsed until clicked
 - **v1.89.0** — admin: Scheduled Scripts redesigned as a grouped, filterable list that works on phones; two retired schedules removed
@@ -831,6 +832,10 @@ gets versioned as it ships, not reconstructed later.
 ## v1.88.0 - Audiobooks panel
 
 - [x] The Books row moved out of Recently Added into its own "Audiobooks" panel (hidden when there are none; an audiobook outage still leaves Recently Added alone). Panels after Recently Added are numbered over whichever are showing, from CH.05.
+
+## v1.91.0 - Overview summary strip
+
+- [x] Admin Overview opens with four tiles: Needs attention (open alerts, errors in red), Waiting on you (pending requests plus open issues), Streams live, and Scheduled scripts (how many need a look; opens the Scripts tab). Overview and Requests & Issues in the nav carry count badges. Numbers come from the data the panels already load, plus now-playing and scripts every minute.
 
 ## v1.90.0 - Admin section navigation
 

@@ -260,6 +260,7 @@ async function loadPendingRequests() {
   const body = document.getElementById('admin-requests-body');
   try {
     const results = await api('/api/overseerr/requests/pending');
+    setStrip('pending', results);
     if (!results.length) { body.innerHTML = '<p class="empty-state">Nothing pending.</p>'; return; }
     reconcileList(body, results, r => r.id, createPendingRequestRow, updatePendingRequestRow);
   } catch (e) {
@@ -303,6 +304,7 @@ async function loadPendingBookRequests() {
   const body = document.getElementById('admin-book-requests-body');
   try {
     const rows = await api('/api/books/requests/pending');
+    setStrip('books', rows);
     wrap.classList.toggle('hidden', !rows.length);
     if (!rows.length) return;
     reconcileList(body, rows, r => r.id, createPendingRequestRow, (row, r) => {
@@ -474,6 +476,7 @@ async function loadAdminIssues() {
   const body = document.getElementById('admin-issues-body');
   try {
     const results = await api('/api/overseerr/issues/open');
+    setStrip('issues', results);
     if (!results.length) { body.innerHTML = '<p class="empty-state">Nothing open.</p>'; return; }
     reconcileList(body, results, r => r.id, createAdminIssueRow, updateAdminIssueRow);
   } catch (e) {
@@ -966,6 +969,7 @@ async function loadAlerts() {
   const body = document.getElementById('alerts-body');
   try {
     const results = await api('/api/alerts');
+    setStrip('alerts', results);
     if (!results.length) { body.innerHTML = '<p class="empty-state">No open issues — stack is healthy.</p>'; return; }
     reconcileList(body, results, a => a.key, createAlertRow, updateAlertRow);
   } catch (e) {
@@ -3817,3 +3821,54 @@ document.getElementById('theme-grid').addEventListener('click', e => {
   document.getElementById('admin-nav-settings').addEventListener('click', () => document.getElementById('open-settings-btn').click());
   show();
 })();
+
+
+// ---- Overview summary strip + nav badges (v1.91.0) ----
+const stripData = {};
+function setStrip(key, rows) { stripData[key] = Array.isArray(rows) ? rows : []; renderStrip(); }
+function setNavCount(sec, n, warn) {
+  const a = document.querySelector(`#admin-nav [data-nav="${sec}"]`);
+  if (!a) return;
+  let c = a.querySelector('.nav-count');
+  if (!n) { if (c) c.remove(); return; }
+  if (!c) { c = document.createElement('span'); a.appendChild(c); }
+  c.className = 'nav-count' + (warn ? ' warn' : '');
+  c.textContent = n;
+}
+function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
+function renderStrip() {
+  const set = (id, v, s, cls) => {
+    const el = document.getElementById('strip-' + id);
+    if (!el) return;
+    el.textContent = v;
+    el.className = 'strip-v' + (cls ? ' ' + cls : '');
+    const sub = document.getElementById('strip-' + id + '-s');
+    if (sub) sub.textContent = s || '\u00a0';
+  };
+  if (stripData.alerts) {
+    const a = stripData.alerts, errs = a.filter(x => x.severity === 'error').length;
+    set('alerts', a.length, a.length ? (errs ? plural(errs, 'error', 'errors') : 'warnings only') : 'all clear', errs ? 'bad' : a.length ? 'warn' : 'ok');
+    setNavCount('overview', a.length, errs > 0);
+  }
+  const haveW = ['pending', 'issues'].every(k => stripData[k]);
+  if (haveW) {
+    const p = stripData.pending.length + (stripData.books || []).length, i = stripData.issues.length;
+    set('waiting', p + i, p + i ? `${plural(p, 'request', 'requests')}, ${plural(i, 'issue', 'issues')}` : 'nothing waiting', p + i ? 'warn' : 'ok');
+    setNavCount('requests', p + i, false);
+  }
+  if (stripData.streams) set('streams', stripData.streams.length, stripData.streams.length ? 'now playing' : 'nobody watching');
+  if (stripData.scripts) {
+    const j = stripData.scripts, look = j.filter(scriptNeedsLook).length;
+    set('scripts', `${j.length - look} / ${j.length}`, look ? `${look} need${look === 1 ? 's' : ''} a look` : 'all running fine', look ? 'warn' : 'ok');
+  }
+}
+async function refreshStripExtras() {
+  try { const d = await api('/api/tautulli/now-playing'); setStrip('streams', d.sessions || []); } catch (e) { /* leave as is */ }
+  try { const d = await api('/api/scripts'); setStrip('scripts', d.jobs || []); } catch (e) { /* leave as is */ }
+}
+document.getElementById('strip-scripts-tile')?.addEventListener('click', () => {
+  document.getElementById('open-settings-btn').click();
+  document.getElementById('tab-settings-scripts-btn').click();
+});
+refreshStripExtras();
+setInterval(() => { if (!document.hidden) refreshStripExtras(); }, 60000);
