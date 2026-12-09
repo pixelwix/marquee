@@ -405,7 +405,8 @@
         <button id="refresh-scripts-btn" class="pill-btn"><span class="state-dot"></span>Refresh</button>
       </div>
       <p class="settings-field-block-desc">Every scheduled job in <code>/mnt/docker/scripts</code>: when it last ran, when it runs next, and what it does. Edit changes the schedule or description; Run now starts it immediately, the same way cron would. Schedule changes are backed up first and every action is recorded in the Audit Log.</p>
-      <div id="scripts-grid" class="service-grid scripts-grid"><p class="empty-state">Loading…</p></div>
+      <div id="scripts-filters" class="script-filters" role="group" aria-label="Filter scripts"></div>
+      <div id="scripts-grid" class="scripts-list"><p class="empty-state">Loading…</p></div>
     </div>
 
     <div id="settings-audit-tab" class="settings-body hidden">

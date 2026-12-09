@@ -1555,3 +1555,34 @@ body {
 .year-recap-home-art .home-poster:last-child {
   transform: rotate(8deg) translateY(7%);
 }
+
+/* Settings > Scheduled Scripts: grouped list (v1.89.0) */
+.script-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.8rem; }
+.script-chip { border: 1px solid var(--input-border); background: transparent; color: var(--text); border-radius: 99px; padding: 0.25rem 0.75rem; font: inherit; font-size: 0.78rem; cursor: pointer; }
+.script-chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.script-chip.warn { border-color: var(--danger); color: var(--danger); }
+.script-chip.warn[aria-pressed="true"] { background: var(--danger); color: #fff; }
+.scripts-list { display: flex; flex-direction: column; gap: 0.9rem; }
+.script-group { border: 1px solid var(--input-border); border-radius: 12px; overflow: hidden; }
+.script-group-head { display: flex; justify-content: space-between; padding: 0.4rem 0.8rem; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--input-bg); }
+.script-item { border-top: 1px solid var(--input-border); }
+.script-row { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 1fr) auto auto; gap: 0.8rem; align-items: center; padding: 0.55rem 0.8rem; cursor: pointer; }
+.script-row:hover { background: var(--input-bg); }
+.script-row-id { min-width: 0; display: flex; flex-direction: column; }
+.script-row-name { font-family: var(--mono); font-size: 0.8rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.script-row-one { font-size: 0.75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.script-row-sched { font-size: 0.8rem; }
+.script-row-when { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.script-detail { padding: 0.2rem 0.8rem 0.8rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.script-desc-full { margin: 0; font-size: 0.82rem; line-height: 1.4; max-width: 70ch; }
+.script-detail-meta { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; font-size: 0.75rem; color: var(--muted); }
+.script-detail .movie-countdown { max-width: 520px; }
+@media (max-width: 700px) {
+  .script-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.35rem; }
+  .script-row-id { grid-column: 1 / -1; }
+  .script-row-one { white-space: normal; }
+  .script-row-sched { grid-column: 1; }
+  .script-row-when { grid-column: 1; }
+  .script-row .service-badge { grid-column: 2; grid-row: 2; }
+  .script-row .pill-btn { grid-column: 2; grid-row: 3; }
+}

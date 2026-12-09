@@ -2726,34 +2726,48 @@ function campaignProgressHtml(p) {
   </section>`;
 }
 
+let scriptFilter = 'all';
+const SCRIPT_GROUPS = ['Downloads & seeding', 'Sonarr & Radarr', 'Plex & media'];
+function scriptGroup(j) {
+  const n = String(j.script || j.name || '').toLowerCase();
+  if (/qbit|torrent|seed|sab|vpn|gluetun|download/.test(n)) return SCRIPT_GROUPS[0];
+  if (/arr|sonarr|radarr|reality|movie|hevc|campaign|prowlarr/.test(n)) return SCRIPT_GROUPS[1];
+  return SCRIPT_GROUPS[2];
+}
+function scriptNeedsLook(j) { return !!(j.logHasErrors || j.status === 'late'); }
+
 function renderScripts() {
   const grid = document.getElementById('scripts-grid');
-  if (!scriptJobs.length) { grid.innerHTML = '<p class="empty-state">No scheduled scripts found.</p>'; return; }
-  grid.innerHTML = scriptJobs.map(j => {
-    const last = j.lastRun
-      ? `${timeAgo(j.lastRun)}${j.lastRunSource === 'log' ? ' <span class="script-muted" title="From the log file\'s last write; cron\'s own record doesn\'t go back that far">(log)</span>' : ''}`
-      : 'never';
-    const progress = j.campaignProgress ? campaignProgressHtml(j.campaignProgress) : movieProgressHtml(j.movieProgress) + realityProgressHtml(j.realityProgress);
-    return `
-      <div class="service-card script-card${progress ? ' script-card-wide' : ''}">
-        <div class="script-card-main">
-        <div class="service-card-head">
-          <span class="service-card-name" title="${escapeHtml(j.script)}">${escapeHtml(j.name)}</span>
+  const bar = document.getElementById('scripts-filters');
+  if (!scriptJobs.length) { grid.innerHTML = '<p class="empty-state">No scheduled scripts found.</p>'; if (bar) bar.innerHTML = ''; return; }
+  const open = new Set([...grid.querySelectorAll('.script-row[aria-expanded="true"]')].map(b => b.dataset.scriptToggle));
+  const look = scriptJobs.filter(scriptNeedsLook).length;
+  const chips = [['all', `All ${scriptJobs.length}`], ...SCRIPT_GROUPS.map(g => [g, g]), ['look', 'Needs a look' + (look ? ` (${look})` : '')]];
+  if (bar) bar.innerHTML = chips.map(([k, label]) => `<button type="button" class="script-chip${k === 'look' && look ? ' warn' : ''}" data-script-filter="${escapeHtml(k)}" aria-pressed="${scriptFilter === k}">${escapeHtml(label)}</button>`).join('');
+  const shown = scriptJobs.filter(j => scriptFilter === 'all' || (scriptFilter === 'look' ? scriptNeedsLook(j) : scriptGroup(j) === scriptFilter));
+  if (!shown.length) { grid.innerHTML = '<p class="empty-state">Nothing in this filter.</p>'; return; }
+  grid.innerHTML = SCRIPT_GROUPS.map(g => {
+    const rows = shown.filter(j => scriptGroup(j) === g);
+    if (!rows.length) return '';
+    return `<div class="script-group"><div class="script-group-head"><span>${escapeHtml(g)}</span><span>${rows.length}</span></div>${rows.map(j => {
+      const isOpen = open.has(j.id);
+      const last = j.lastRun ? timeAgo(j.lastRun) : 'never';
+      const progress = j.campaignProgress ? campaignProgressHtml(j.campaignProgress) : movieProgressHtml(j.movieProgress) + realityProgressHtml(j.realityProgress);
+      return `<div class="script-item">
+        <div class="script-row" role="button" tabindex="0" aria-expanded="${isOpen}" data-script-toggle="${j.id}">
+          <div class="script-row-id"><span class="script-row-name" title="${escapeHtml(j.script)}">${escapeHtml(j.name)}</span><span class="script-row-one">${escapeHtml(j.description || 'No description yet.')}</span></div>
+          <span class="script-row-sched">${escapeHtml(j.scheduleText || j.schedule)}</span>
+          <span class="script-row-when">Last ${escapeHtml(last)}<br>Next ${escapeHtml(shortTime(j.nextRun))}</span>
           ${scriptBadge(j)}
-        </div>
-        <div class="script-sched"><span>${escapeHtml(j.scheduleText || j.schedule)}</span><code class="script-mono">${escapeHtml(j.schedule)}</code></div>
-        <p class="script-desc" title="${escapeHtml(j.description || '')}">${escapeHtml(j.description || 'No description yet.')}</p>
-        <div class="script-times">
-          <span>Last: ${last}</span>
-          <span>Next: ${escapeHtml(shortTime(j.nextRun))}</span>
-        </div>
-        <div class="service-card-foot">
           <button class="pill-btn" data-script-run="${j.id}" ${j.running ? 'disabled' : ''}>${j.running ? 'Running…' : 'Run now &#9654;'}</button>
-          <button class="pill-btn" data-script-edit="${j.id}">Edit &#9998;</button>
         </div>
+        <div class="script-detail"${isOpen ? '' : ' hidden'}>
+          <p class="script-desc-full">${escapeHtml(j.description || 'No description yet.')}</p>
+          <div class="script-detail-meta"><code class="script-mono">${escapeHtml(j.schedule)}</code><span>${escapeHtml(j.scheduleText || '')}</span><button class="pill-btn" data-script-edit="${j.id}">Edit &#9998;</button></div>
+          ${progress}
         </div>
-        ${progress}
       </div>`;
+    }).join('')}</div>`;
   }).join('');
 }
 
@@ -2772,11 +2786,27 @@ setInterval(() => {
   if (!document.hidden && !document.getElementById('settings-scripts-tab').classList.contains('hidden')) loadScripts();
 }, 60000);
 
+document.getElementById('scripts-filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-script-filter]');
+  if (!b) return;
+  scriptFilter = b.dataset.scriptFilter;
+  renderScripts();
+});
+function toggleScriptRow(row) {
+  const open = row.getAttribute('aria-expanded') === 'true';
+  row.setAttribute('aria-expanded', String(!open));
+  row.nextElementSibling.hidden = open;
+}
+document.getElementById('scripts-grid').addEventListener('keydown', e => {
+  const row = e.target.closest('.script-row');
+  if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleScriptRow(row); }
+});
 document.getElementById('scripts-grid').addEventListener('click', async e => {
+  const toggleRow = e.target.closest('[data-script-toggle]');
   const runBtn = e.target.closest('[data-script-run]');
   const editBtn = e.target.closest('[data-script-edit]');
   if (editBtn) return openScriptEdit(editBtn.dataset.scriptEdit);
-  if (!runBtn) return;
+  if (!runBtn) { if (toggleRow) toggleScriptRow(toggleRow); return; }
   const job = scriptJobs.find(j => j.id === runBtn.dataset.scriptRun);
   if (!job) return;
   // Scripts that remove or move files need a second click to confirm.
