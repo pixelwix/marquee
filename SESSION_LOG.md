@@ -3,13 +3,15 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
-### Session 2026-12-09 (night) — v1.92.1 to v1.94.0: admin pages follow the new Overview look
+### Session 2026-12-09 (night) — v1.92.1 to v1.95.0: admin pages follow the new Overview look
 
 - **Goal**: owner said the admin looked "a bit bland" and that the built page differed from the approved mockup; chose style A (rich status) in the site's own UI, then asked for every other tab to be redesigned too.
 - **Releases**: v1.93.0 richer Overview (greeting, status-edge tiles, Waiting on you, Health, severity stripes, library search, grouped nav); v1.93.1 fix for a CSS closing brace I dropped when merging subagent branches in v1.92.0 (it made the browser ignore later styles; `test/cssBalanced.test.js` now guards it); v1.94.0 Requests & Issues and the System pages (Services, Status, Scripts, Audit Log) redesigned by subagent worktrees, one CSS/JS file per page (`public/admin-requests|library|system|people.css/.js`).
-- **Validation**: `npm test` 502 of 502 at v1.94.0; Overview checked live in the browser (desktop). Subagents checked their pages in headless Chromium with stubbed data at 1280 and 400 wide.
+- **Validation**: `npm test` 529 of 529 at v1.95.0; Overview checked live in the browser (desktop). Subagents checked their pages in headless Chromium with stubbed data at 1280 and 400 wide.
 - **Not verified**: the v1.94.0 pages on the live site, phone width and the OLED/Midnight Cyber themes on the real data.
-- **In flight / Handover**: two subagent worktrees (Library & Downloads, People & content) were cut off by the 5-hour limit and resumed; they are not merged yet. Merge their branches (`worktree-agent-a79277291d97aaffd`, `worktree-agent-a2b809fe951d0268c`), run `npm test`, ship as v1.95.0 and check the pages live. Subagent suggestion: make admin.js wait for all page scripts before running a page's loader on a direct `#hash` open. Each page shows its title twice (new header plus the card's CH.xx label); owner may want one removed. Earlier open items stand (movie-audit-review/movie-compliance/reality-defaults crons, Maas #11-#13, Uptime Kuma monitor 22).
+- **v1.95.0 (shipped)**: the two resumed subagent worktrees (Library & Downloads, People & content) finished after the limit reset; I reviewed and merged them (no conflicts, 529 of 529 tests, no duplicate ids), released, removed all four subagent worktrees and branches. Checked live at desktop width in the light theme: Requests & Issues, Library & Downloads, Services & Health, Sign-ins & Invites, Privacy & Visibility.
+- **Not verified live**: Notice Board, Newsletter, System Status, Scheduled Scripts, Audit Log pages; phone width; OLED and Midnight Cyber themes.
+- **Handover**: each page shows its title twice (new header plus the card's CH.xx label), owner may want one removed; the Stream Origins privacy switch is now inert (panel retired in v1.92.1), consider removing it; shared `.pill-btn` border is nearly invisible on dark themes; sign-in rows have no device/location (needs a server change); admin.js runs a page's loader before the per-page scripts load on a direct `#hash` open (subagent workaround in place). Earlier open items stand (movie-audit-review/movie-compliance/reality-defaults crons, Maas #11-#13, Uptime Kuma monitor 22).
 
 ---
 
