@@ -1637,6 +1637,7 @@ body {
 #alerts-body .pending-requester { flex-wrap: wrap; row-gap: 0.25rem; }
 @media (max-width: 900px) {
   #alerts-body .pending-row.alert-related { margin-left: 0.6rem; padding-left: 0.5rem; }
+}
 /* Settings pages: the former Settings modal tabs, each shown in a page card. The panes keep
    .settings-body, which was sized for a scrolling modal; in a card they just flow. The second
    nav group starts at "Settings & Scripts" (its border-top is the sidebar divider); on the
