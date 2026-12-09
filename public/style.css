@@ -1637,4 +1637,12 @@ body {
 #alerts-body .pending-requester { flex-wrap: wrap; row-gap: 0.25rem; }
 @media (max-width: 900px) {
   #alerts-body .pending-row.alert-related { margin-left: 0.6rem; padding-left: 0.5rem; }
+/* Settings pages: the former Settings modal tabs, each shown in a page card. The panes keep
+   .settings-body, which was sized for a scrolling modal; in a card they just flow. The second
+   nav group starts at "Settings & Scripts" (its border-top is the sidebar divider); on the
+   phone pill bar a thin vertical rule marks where the group starts. */
+.admin-page > .settings-body { flex: none; margin: 0; overflow: visible; }
+@media (max-width: 860px) {
+  .admin-nav-settings { position: relative; margin-left: 0.7rem; }
+  .admin-nav-settings::before { content: ""; position: absolute; left: calc(-0.55rem - 1.5px); top: 22%; bottom: 22%; width: 1px; background: var(--input-border); pointer-events: none; }
 }

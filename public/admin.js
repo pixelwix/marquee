@@ -17,7 +17,7 @@
   startPlexUptime();
   initVersionFooter(true);
 
-  // System Status and Recent Sign-ins now live under Settings tabs (see
+  // System Status and Recent Sign-ins now live on Settings pages (see
   // below) — loaded lazily on first view rather than eagerly here.
   loadAlerts();
   setInterval(loadAlerts, 30000);
@@ -2608,8 +2608,8 @@ document.getElementById('indexers-body').addEventListener('click', async (e) => 
 });
 
 // ---------- Settings ----------
-// Two layers: an overview modal (service health grid + a Deployment button),
-// and a shared edit popup that either a service card's Edit button or the
+// Two layers: the Services & Health page (service health grid + a Deployment
+// button), and a shared edit popup that either a service card's Edit button or the
 // Deployment button populates. Secrets are never sent to the browser (only
 // whether one is currently set) — leaving a secret field blank means "don't
 // change it," not "clear it." Node only loads env vars once at process
@@ -2618,31 +2618,13 @@ document.getElementById('indexers-body').addEventListener('click', async (e) => 
 // up with the new values) — the edit popup then polls until the server
 // responds again and reloads the page.
 
-document.getElementById('open-settings-btn').addEventListener('click', openSettings);
-
-// Services / System Status / Recent Sign-ins — same tabbed-modal pattern as
-// the family dashboard's request modal. The latter two were previously
-// always-visible panels on the admin page itself; moved here and made lazy
-// (loaded on first view, not eagerly on page load or on an interval) since
-// Settings is a "check occasionally" surface, not a live dashboard.
-const settingsTabs = [
-  { btn: document.getElementById('tab-settings-services-btn'), pane: document.getElementById('settings-services-tab') },
-  { btn: document.getElementById('tab-settings-status-btn'), pane: document.getElementById('settings-status-tab') },
-  { btn: document.getElementById('tab-settings-signins-btn'), pane: document.getElementById('settings-signins-tab') },
-  { btn: document.getElementById('tab-settings-notice-btn'), pane: document.getElementById('settings-notice-tab') },
-  { btn: document.getElementById('tab-settings-newsletter-btn'), pane: document.getElementById('settings-newsletter-tab') },
-  { btn: document.getElementById('tab-settings-invite-btn'), pane: document.getElementById('settings-invite-tab') },
-  { btn: document.getElementById('tab-settings-audit-btn'), pane: document.getElementById('settings-audit-tab') },
-  { btn: document.getElementById('tab-settings-privacy-btn'), pane: document.getElementById('settings-privacy-tab') },
-  { btn: document.getElementById('tab-settings-scripts-btn'), pane: document.getElementById('settings-scripts-tab') }
-];
-function activateSettingsTab(btn) {
-  for (const t of settingsTabs) {
-    const isActive = t.btn === btn;
-    t.btn.classList.toggle('active', isActive);
-    t.pane.classList.toggle('hidden', !isActive);
-  }
-}
+// Each former Settings-modal tab is its own admin page now (#services,
+// #status, #people, ...; routing lives in adminSections at the end of this
+// file, which calls the matching loader below whenever a page is shown).
+// Services re-runs the health check on every visit, as opening the modal
+// did; the rest stay lazy (loaded on first view, not eagerly on page load or
+// on an interval) since Settings is a "check occasionally" surface, not a
+// live dashboard.
 let ownerStatusLoaded = false;
 let adminLoginsLoaded = false;
 let noticeSettingsLoaded = false;
@@ -2650,41 +2632,20 @@ let newsletterCandidatesLoaded = false;
 let inviteTabLoaded = false;
 let auditLogLoaded = false;
 let privacySettingsLoaded = false;
-
-settingsTabs[0].btn.addEventListener('click', () => activateSettingsTab(settingsTabs[0].btn));
-settingsTabs[1].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[1].btn);
-  if (!ownerStatusLoaded) { ownerStatusLoaded = true; loadOwnerStatus(); loadDbBackups(); loadMediaCacheStats(); }
-});
-settingsTabs[2].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[2].btn);
-  if (!adminLoginsLoaded) { adminLoginsLoaded = true; loadAdminLogins(); }
-});
-settingsTabs[3].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[3].btn);
-  if (!noticeSettingsLoaded) { noticeSettingsLoaded = true; loadNoticeSettings(); }
-});
-settingsTabs[4].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[4].btn);
-  if (!newsletterCandidatesLoaded) { newsletterCandidatesLoaded = true; loadNewsletterCandidates(); }
-});
-settingsTabs[5].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[5].btn);
-  if (!inviteTabLoaded) { inviteTabLoaded = true; loadInviteLibraries(); loadInviteShares(); }
-});
-settingsTabs[6].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[6].btn);
-  if (!auditLogLoaded) { auditLogLoaded = true; loadAuditLog(); }
-});
-settingsTabs[7].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[7].btn);
-  if (!privacySettingsLoaded) { privacySettingsLoaded = true; loadPrivacySettings(); }
-});
 let scriptsLoaded = false;
-settingsTabs[8].btn.addEventListener('click', () => {
-  activateSettingsTab(settingsTabs[8].btn);
-  if (!scriptsLoaded) { scriptsLoaded = true; loadScripts(); }
-});
+const settingsPageLoaders = {
+  services: () => loadServiceHealth(),
+  status: () => { if (!ownerStatusLoaded) { ownerStatusLoaded = true; loadOwnerStatus(); loadDbBackups(); loadMediaCacheStats(); } },
+  people: () => {
+    if (!adminLoginsLoaded) { adminLoginsLoaded = true; loadAdminLogins(); }
+    if (!inviteTabLoaded) { inviteTabLoaded = true; loadInviteLibraries(); loadInviteShares(); }
+  },
+  notice: () => { if (!noticeSettingsLoaded) { noticeSettingsLoaded = true; loadNoticeSettings(); } },
+  newsletter: () => { if (!newsletterCandidatesLoaded) { newsletterCandidatesLoaded = true; loadNewsletterCandidates(); } },
+  audit: () => { if (!auditLogLoaded) { auditLogLoaded = true; loadAuditLog(); } },
+  privacy: () => { if (!privacySettingsLoaded) { privacySettingsLoaded = true; loadPrivacySettings(); } },
+  scripts: () => { if (!scriptsLoaded) { scriptsLoaded = true; loadScripts(); } }
+};
 
 // ---- Settings > Scheduled Scripts (cron jobs in /mnt/docker/scripts on arr-stack, via scripts-agent) ----
 let scriptJobs = [];
@@ -2842,7 +2803,8 @@ function pollScriptsFor(ms) {
 }
 
 document.getElementById('refresh-scripts-btn').addEventListener('click', loadScripts);
-// Keep the countdown current while this settings tab is visible.
+// Keep the countdown current while the Scheduled Scripts page is visible
+// (adminSections keeps the pane's .hidden class in step with the page).
 setInterval(() => {
   if (!document.hidden && !document.getElementById('settings-scripts-tab').classList.contains('hidden')) loadScripts();
 }, 60000);
@@ -2969,20 +2931,10 @@ document.getElementById('script-edit-save-btn').addEventListener('click', async 
   }
 });
 
-async function openSettings() {
-  document.getElementById('settings-modal').classList.remove('hidden');
-  activateSettingsTab(settingsTabs[0].btn);
-  loadServiceHealth();
-}
-
-document.getElementById('close-settings-btn').addEventListener('click', () => {
-  document.getElementById('settings-modal').classList.add('hidden');
-});
-
 document.getElementById('run-health-check-btn').addEventListener('click', loadServiceHealth);
 
 // serviceUpdates lags behind the health grid on purpose (see routes/settings.js's
-// /updates comment) — it's fetched once per Settings-modal session, not on every
+// /updates comment) — it's fetched once per admin page load, not on every
 // "Run Health Check" click, since it hits slower/rate-limited external checks
 // (GitHub releases) rather than fast local-network pings. lastServices is cached
 // so a late-arriving update-check result can re-render the same grid without a
@@ -3868,14 +3820,31 @@ document.getElementById('theme-grid').addEventListener('click', e => {
   function show() {
     let sec = (location.hash || '').slice(1);
     if (!have.has(sec)) sec = have.has('overview') ? 'overview' : [...have][0];
-    panels.forEach(p => { p.hidden = p.dataset.section !== sec; });
-    nav.querySelectorAll('[data-nav]').forEach(a => {
-      if (a.dataset.nav === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    panels.forEach(p => {
+      p.hidden = p.dataset.section !== sec;
+      // Settings pages: each pane keeps the .hidden class it had as a modal tab, in step
+      // with its page, so checks on it (the Scheduled Scripts pollers) still mean "not on screen".
+      p.querySelectorAll(':scope > .settings-body').forEach(b => b.classList.toggle('hidden', p.hidden));
     });
+    let cur = null;
+    nav.querySelectorAll('[data-nav]').forEach(a => {
+      if (a.dataset.nav === sec) { a.setAttribute('aria-current', 'page'); cur = a; } else a.removeAttribute('aria-current');
+    });
+    // Phone pill bar scrolls sideways: bring the current page's pill into view (no-op on the sidebar).
+    if (cur && nav.scrollWidth > nav.clientWidth) {
+      const n = nav.getBoundingClientRect(), r = cur.getBoundingClientRect();
+      if (r.left < n.left || r.right > n.right) nav.scrollLeft += r.left - n.left - 16;
+    }
+    // Same lazy loads the Settings modal's tabs used to run when opened.
+    if (typeof settingsPageLoaders[sec] === 'function') settingsPageLoaders[sec]();
     window.dispatchEvent(new Event('resize'));
   }
+  // Re-shows (and so re-runs the page's loader, e.g. the health check) when already there.
+  function go(sec) { if (location.hash === '#' + sec) show(); else location.hash = sec; }
   window.addEventListener('hashchange', show);
-  document.getElementById('admin-nav-settings').addEventListener('click', () => document.getElementById('open-settings-btn').click());
+  document.getElementById('admin-nav-settings').addEventListener('click', () => go('services'));
+  document.getElementById('open-settings-btn').addEventListener('click', () => go('services'));
+  document.getElementById('strip-scripts-tile')?.addEventListener('click', () => go('scripts'));
   show();
 })();
 
@@ -3923,9 +3892,5 @@ async function refreshStripExtras() {
   try { const d = await api('/api/tautulli/now-playing'); setStrip('streams', d.sessions || []); } catch (e) { /* leave as is */ }
   try { const d = await api('/api/scripts'); setStrip('scripts', d.jobs || []); } catch (e) { /* leave as is */ }
 }
-document.getElementById('strip-scripts-tile')?.addEventListener('click', () => {
-  document.getElementById('open-settings-btn').click();
-  document.getElementById('tab-settings-scripts-btn').click();
-});
 refreshStripExtras();
 setInterval(() => { if (!document.hidden) refreshStripExtras(); }, 60000);

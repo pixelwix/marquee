@@ -254,7 +254,7 @@ let renderedAdminHtml = fs.readFileSync(path.join(__dirname, 'public', 'admin.ht
 // toggling this takes effect on the very next save with no separate reload path.
 if (process.env.PRIVACY_ORIGINS_ENABLED === 'false') {
   renderedAdminHtml = renderedAdminHtml
-    .replace(/<section class="card span4" id="panel-origins">[\s\S]*?<\/section>\s*/, '')
+    .replace(/<section class="card span4" id="panel-origins"[^>]*>[\s\S]*?<\/section>\s*/, '')
     .replace(/<script src="originsWorldPath\.js\?v=[^"]*"><\/script>\s*/, '');
 }
 
