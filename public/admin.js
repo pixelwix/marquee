@@ -187,7 +187,7 @@ async function loadAdminLogins() {
   try {
     const logins = await api('/api/owner/logins');
     body.innerHTML = !logins.length ? '<p class="empty-state">No sign-ins recorded yet.</p>' : logins.map(l => `
-      <div class="login-row">
+      <div class="login-row" data-at="${Number(l.at) || ''}">
         <img class="login-avatar" src="${l.thumb || ''}" loading="lazy" onerror="this.style.visibility='hidden'">
         <div>
           <div class="login-name">${escapeHtml(l.username)}${l.isOwner ? ' · Owner' : ''}</div>
@@ -3472,7 +3472,7 @@ function shareRowHtml(share) {
     ? '<span class="invite-library-tag">All libraries</span>'
     : share.libraries.map(l => `<span class="invite-library-tag">${escapeHtml(l.title)}</span>`).join('');
   return `
-    <div class="invite-share-row" data-share-id="${escapeHtml(share.id)}">
+    <div class="invite-share-row" data-share-id="${escapeHtml(share.id)}" data-pending="${share.acceptedAt ? 'false' : 'true'}">
       <div class="invite-share-main">
         <div class="now-title">${escapeHtml(share.username || maskEmail(share.email))}</div>
         <div class="now-meta">${escapeHtml(maskEmail(share.email))}${share.acceptedAt ? ` · accepted ${timeAgo(share.acceptedAt)}` : ' · invite pending'}</div>
@@ -3592,6 +3592,7 @@ async function loadPrivacySettings() {
     // server.js only stripping the panel on an explicit 'false', so a
     // deployment that's never touched this setting keeps today's behavior.
     document.getElementById('privacy-origins-input').checked = privacy.PRIVACY_ORIGINS_ENABLED !== 'false';
+    document.getElementById('settings-privacy-tab').dataset.loadedAt = String(Date.now()); // saved baseline for admin-people.js
   } catch (e) {
     document.getElementById('privacy-save-status').className = 'settings-status error';
     document.getElementById('privacy-save-status').textContent = 'Could not load privacy settings.';
