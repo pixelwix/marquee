@@ -2193,6 +2193,7 @@ function createDownloadIssueRow() {
 function updateDownloadIssueRow(row, d) {
   row.dataset.id = d.id;
   row.dataset.type = d.type;
+  row.dataset.state = d.state; // severity stripe (admin-library.css)
   row.querySelectorAll('button').forEach(b => b.disabled = false);
   row.querySelector('.now-title').textContent = d.name;
   row.querySelector('.dl-meta-text').textContent = `${d.type === 'torrent' ? 'Torrent' : 'Usenet'} · ${titleCase(d.state)}`;
@@ -2431,6 +2432,7 @@ function updateImportIssueRow(row, r) {
   // id in the group, not just the first.
   row.dataset.queueIds = JSON.stringify(r.queueIds && r.queueIds.length ? r.queueIds : [r.id]);
   row.dataset.service = r.service;
+  row.dataset.status = r.status || ''; // severity stripe (admin-library.css)
   row.dataset.downloadId = r.downloadId || '';
   row.dataset.title = r.title || 'Unknown title';
   row.querySelector('.result-title').textContent = r.title || 'Unknown title';
@@ -2577,6 +2579,7 @@ async function loadIndexers() {
   try {
     const results = await api('/api/prowlarr/indexers');
     if (!results.length) { body.innerHTML = '<p class="empty-state">No indexers configured.</p>'; return; }
+    if (window.AdminLibrary) { AdminLibrary.renderIndexers(body, results); return; } // status list, see admin-library.js
     body.innerHTML = `<div class="monitor-pills">${results.map(i => `
       <span class="monitor-pill ${i.healthy ? 'up' : 'down'}" title="${escapeHtml(i.reason || '')}">
         <span class="${dotClass(!i.healthy)}"></span>${escapeHtml(i.name)}
@@ -2597,6 +2600,7 @@ document.getElementById('indexers-body').addEventListener('click', async (e) => 
   btn.textContent = 'Testing…';
   try {
     const r = await api(`/api/prowlarr/indexers/${encodeURIComponent(btn.dataset.id)}/test`, { method: 'POST' });
+    window.AdminLibrary?.noteIndexerTest(btn.dataset.id, r); // per-row "last result"
     const html = `<p><strong>${escapeHtml(r.name)}</strong></p><ul>${r.results.map(x =>
       `<li>${escapeHtml(x.app)}: ${x.ok ? 'OK' : escapeHtml(x.message)}</li>`).join('')}</ul>`;
     await loadIndexers();

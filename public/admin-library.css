@@ -1,1 +1,146 @@
 /* Admin library page styles (v1.94.0). Owned by one workstream; use theme tokens from style.css. */
+
+/* Library & Downloads: the Overview's row language (chip, title, sub line, actions on the
+   right, a 3px status stripe on the left edge for anything that needs a look) applied to
+   the Stack tabs, Scene Releases and Collection Gaps. Every rule is scoped to this page's
+   list bodies, because .pending-row, .dl-row and .release-card are shared with other pages
+   (the hero disk space uses .dl-row too). Status colours: danger = broken, amber = stuck. */
+
+/* Count chip in a card header ("3 new", "5 missing"); same look as the tab counts. The
+   Collection Gaps header also holds Refresh, so it wraps rather than squeezing the title. */
+.lib-count { font: 500 0.66rem var(--mono); padding: 0.05rem 0.45rem; border-radius: 99px; background: var(--input-bg); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lib-count[hidden] { display: none; }
+#panel-collection-gaps > .card-label { flex-wrap: wrap; }
+
+/* ---- Seeding: the Overview strip, four tiles in one bordered row ---- */
+#seeding-body .stat-pair { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; text-align: left; border: 1px solid var(--input-border); border-radius: 12px; overflow: hidden; }
+#seeding-body .stat-tile { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.15rem; min-width: 0; padding: 0.7rem 0.9rem; border-right: 1px solid var(--input-border); }
+#seeding-body .stat-tile:last-child { border-right: 0; }
+#seeding-body .stat-value { font-family: var(--display); font-size: 1.35rem; font-weight: 700; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+#seeding-body .stat-label { margin: 0; letter-spacing: 0.08em; }
+
+/* ---- Row shell shared by download issues, import issues and indexers ---- */
+#download-issues-body .dl-row,
+#import-issues-body .pending-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center;
+  padding: 0.65rem 0.25rem 0.65rem 0.75rem; border: 0; border-bottom: 1px solid var(--input-border);
+}
+#download-issues-body .dl-row:last-child,
+#import-issues-body .pending-row:last-child { border-bottom: 0; }
+
+/* Type / app chip, drawn from the row's own data attribute (Torrent, Usenet, Radarr, Sonarr). */
+#download-issues-body .dl-row::before,
+#import-issues-body .pending-row::before {
+  grid-column: 1; justify-self: start; min-width: 4.4rem; box-sizing: border-box; text-align: center;
+  font: 500 0.66rem var(--mono); padding: 0.1rem 0.5rem; border-radius: 99px;
+  background: var(--input-bg); color: var(--teal); white-space: nowrap; text-transform: capitalize;
+}
+#download-issues-body .dl-row::before { content: attr(data-type); }
+#import-issues-body .pending-row::before { content: attr(data-service); align-self: start; margin-top: 0.15rem; }
+
+#download-issues-body .pending-actions,
+#import-issues-body .pending-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Download issues: the stripe carries the state, so the grey dot in the sub line goes. */
+#download-issues-body .dl-row[data-state="error"],
+#download-issues-body .dl-row[data-state="failed"] { box-shadow: inset 3px 0 0 var(--danger); }
+#download-issues-body .dl-row[data-state="stalled"] { box-shadow: inset 3px 0 0 var(--amber); }
+#download-issues-body .now-title { white-space: normal; overflow-wrap: anywhere; font-size: 0.92rem; }
+#download-issues-body .now-meta .state-dot { display: none; }
+
+/* Import issues: no poster (the app chip takes its place); the reason stays as the sub
+   line, still clamped to three lines with Show more. */
+#import-issues-body .pending-row[data-status="error"] { box-shadow: inset 3px 0 0 var(--danger); }
+#import-issues-body .pending-row[data-status="warning"] { box-shadow: inset 3px 0 0 var(--amber); }
+#import-issues-body .result-poster { display: none; }
+#import-issues-body .result-info { min-width: 0; }
+#import-issues-body .result-title { font-size: 0.92rem; }
+#import-issues-body .issue-message { font-style: normal; color: var(--muted); margin-top: 0.15rem; }
+
+/* ---- Indexers: a status table (Indexer / Status / Last result / Test) ---- */
+#indexers-body .lib-idx-head,
+#indexers-body .lib-idx-row { display: grid; grid-template-columns: minmax(0, 1.5fr) 7.5rem minmax(0, 1.5fr) auto; gap: 0.75rem; align-items: center; }
+#indexers-body .lib-idx-head { padding: 0 0.25rem 0.45rem 0.75rem; border-bottom: 1px solid var(--input-border); font: 500 0.64rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+#indexers-body .lib-idx-list { list-style: none; margin: 0; padding: 0; }
+#indexers-body .lib-idx-row { padding: 0.6rem 0.25rem 0.6rem 0.75rem; border-bottom: 1px solid var(--input-border); }
+#indexers-body .lib-idx-row:last-child { border-bottom: 0; }
+#indexers-body .lib-idx-row[data-state="bad"] { box-shadow: inset 3px 0 0 var(--danger); }
+#indexers-body .lib-idx-row[data-state="warn"] { box-shadow: inset 3px 0 0 var(--amber); }
+#indexers-body .lib-idx-name { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+#indexers-body .lib-idx-name .ov-tag { flex: none; min-width: 4.4rem; text-align: center; }
+#indexers-body .lib-idx-title { font-weight: 600; font-size: 0.92rem; min-width: 0; overflow-wrap: anywhere; }
+#indexers-body .lib-idx-status { min-width: 0; }
+#indexers-body .lib-idx-status .ov-chip { display: inline-block; white-space: nowrap; }
+#indexers-body .lib-idx-last { font-size: 0.78rem; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+#indexers-body .lib-part.ok { color: var(--teal); }
+#indexers-body .lib-part.bad { color: var(--danger); }
+#indexers-body .indexer-test-btn { justify-self: end; white-space: nowrap; }
+#indexer-test-result:not(:empty) { margin-top: 0.8rem; padding: 0.6rem 0.85rem; border: 1px solid var(--input-border); border-radius: 12px; background: var(--input-bg); font-size: 0.82rem; }
+#indexer-test-result p { margin: 0 0 0.3rem; }
+#indexer-test-result ul { margin: 0; padding-left: 1.1rem; font: 0.74rem var(--mono); color: var(--muted); }
+#indexer-test-result .empty-state { margin: 0; }
+
+/* ---- Scene Releases: poster, title, chips (resolution first), release name, time, action ---- */
+#scene-releases-body .release-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0.8rem; align-items: center; padding: 0.6rem 0.25rem; border: 0; border-bottom: 1px solid var(--input-border); }
+#scene-releases-body .release-card:last-child { border-bottom: 0; }
+#scene-releases-body .release-poster { width: 36px; height: 54px; }
+#scene-releases-body .release-body { display: flex; flex-direction: column; gap: 0.3rem; }
+#scene-releases-body .release-clean-title { font-family: inherit; font-size: 0.95rem; overflow-wrap: anywhere; }
+#scene-releases-body .release-badges { order: 1; margin: 0; }
+#scene-releases-body .release-raw { order: 2; margin: 0; }
+#scene-releases-body .badge { font: 500 0.66rem var(--mono); letter-spacing: 0; padding: 0.1rem 0.5rem; border: 0; border-radius: 99px; background: var(--input-bg); color: var(--muted); }
+#scene-releases-body .badge-res { color: var(--teal); }
+#scene-releases-body .badge-hdr { color: var(--amber); }
+#scene-releases-body .release-time { width: auto; font: 500 0.66rem var(--mono); white-space: nowrap; }
+#scene-releases-body .scene-search-btn { white-space: nowrap; }
+
+/* ---- Collection Gaps: one row per collection with an owned/total chip; its missing
+   movies open beneath it as indented rows ---- */
+#collection-gaps-body .gap-collection { margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--input-border); }
+#collection-gaps-body .gap-collection:last-child { border-bottom: 0; }
+#collection-gaps-body .gap-collection-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.25rem; border-radius: 8px; }
+#collection-gaps-body div.gap-collection-head { padding-left: calc(0.25rem + 0.6rem + 0.6rem); }
+#collection-gaps-body .gap-collection-toggle:hover { background: var(--input-bg); }
+#collection-gaps-body .gap-chevron { width: 0.6rem; text-align: center; }
+#collection-gaps-body .gap-collection-name { flex: 1; min-width: 0; font-family: inherit; font-size: 0.95rem; overflow-wrap: anywhere; }
+#collection-gaps-body .gap-collection-count { font: 500 0.7rem var(--mono); padding: 0.1rem 0.55rem; border-radius: 99px; background: var(--input-bg); color: var(--muted); text-align: right; }
+#collection-gaps-body .gap-collection-toggle .gap-collection-count { color: var(--amber); }
+#collection-gaps-body div.gap-collection-head .gap-collection-count { white-space: normal; max-width: 60%; }
+#collection-gaps-body .gap-movies { margin: 0 0 0.4rem 1.45rem; }
+#collection-gaps-body .gap-movie-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.45rem 0.25rem; border: 0; border-top: 1px solid var(--input-border); }
+#collection-gaps-body .gap-movie-card .release-poster { width: 30px; height: 45px; }
+#collection-gaps-body .gap-movie-card .release-clean-title { font-family: inherit; font-size: 0.9rem; overflow-wrap: anywhere; }
+#collection-gaps-body .gap-action-btn { white-space: nowrap; }
+
+/* ---- Phone: rows stack, actions drop under the text ---- */
+@media (max-width: 900px) {
+  /* style.css wraps these rows as flex at this width; the grid above does that job. */
+  #import-issues-body .pending-actions { width: auto; padding: 0; }
+  #import-issues-body .result-info { flex: none; }
+}
+@media (max-width: 700px) {
+  #seeding-body .stat-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #seeding-body .stat-tile:nth-child(2) { border-right: 0; }
+  #seeding-body .stat-tile:nth-child(-n+2) { border-bottom: 1px solid var(--input-border); }
+
+  /* One column: chip, then title and sub line at full width, then the actions. */
+  #download-issues-body .dl-row,
+  #import-issues-body .pending-row { grid-template-columns: minmax(0, 1fr); row-gap: 0.4rem; }
+  #download-issues-body .pending-actions,
+  #import-issues-body .pending-actions { justify-content: flex-start; padding-top: 0.15rem; }
+
+  #indexers-body .lib-idx-head { display: none; }
+  #indexers-body .lib-idx-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "name name test" "status last last"; row-gap: 0.4rem; }
+  #indexers-body .lib-idx-name { grid-area: name; }
+  #indexers-body .lib-idx-status { grid-area: status; align-self: start; }
+  #indexers-body .lib-idx-last { grid-area: last; }
+  #indexers-body .indexer-test-btn { grid-area: test; }
+
+  #scene-releases-body .release-card { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0.45rem; }
+  #scene-releases-body .release-poster { grid-row: 1 / span 2; align-self: start; }
+  #scene-releases-body .release-body { grid-column: 2 / -1; }
+  #scene-releases-body .release-time { display: block; grid-column: 2; grid-row: 2; }
+  #scene-releases-body .scene-search-btn { grid-column: 3; grid-row: 2; }
+
+  #collection-gaps-body .gap-movies { margin-left: 0.6rem; }
+}
