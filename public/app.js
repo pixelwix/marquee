@@ -524,6 +524,7 @@ async function loadComics() {
     const data = await api('/api/comics/recently-added');
     const items = data.configured ? data.items : [];
     panel.classList.toggle('hidden', !items.length);
+    renumberChannels(items.length > 0);
     body.innerHTML = `
       <div class="poster-grid poster-grid-scroll">
         ${items.map(c => {
@@ -531,19 +532,31 @@ async function loadComics() {
           const tag = c.link ? 'a' : 'div';
           const href = c.link ? ` href="${escapeHtml(c.link)}" target="_blank" rel="noopener noreferrer"` : '';
           return `
-          <${tag} class="poster-card book-card"${href}>
+          <${tag} class="poster-card comic-card"${href} title="${escapeHtml(label)}">
             <div class="poster-frame">
               <img class="poster-img" src="${escapeHtml(c.cover || '')}" loading="lazy" onerror="this.style.visibility='hidden'">
               ${c.addedAt ? `<span class="poster-badge">${timeAgo(c.addedAt)}</span>` : ''}
               <div class="poster-overlay"><span class="poster-overlay-text">${escapeHtml(label)}</span></div>
             </div>
-            <div class="poster-sub">${escapeHtml(label)}</div>
           </${tag}>`;
         }).join('')}
       </div>`;
   } catch (e) {
     panel.classList.add('hidden');
+    renumberChannels(false);
   }
+}
+
+// New in Comics is optional (hidden when not configured), so the panels after it are
+// numbered 06-08 when it shows and 05-07 when it does not, never a gap or a repeat.
+function renumberChannels(comicsShown) {
+  const after = ['Airing Today', 'Releasing Soon', 'Download Queue'];
+  document.querySelectorAll('.chan').forEach(el => {
+    const k = after.findIndex(name => (el.parentElement?.textContent || '').includes(name));
+    if (k >= 0 && /^CH\.\d+$/.test(el.textContent.trim())) {
+      el.textContent = 'CH.' + String((comicsShown ? 6 : 5) + k).padStart(2, '0');
+    }
+  });
 }
 
 // ---------- Airing Today ----------

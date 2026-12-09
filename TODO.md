@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.87.0.**
+committed and pushed when done. **Current version: v1.87.1.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -84,6 +84,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.85.1** — blocked-import alerts show the reason; executable releases cannot be force-imported
 - **v1.86.0** — New in Comics tile (BookOrbit comics library)
 - **v1.87.0** — stuck audiobook requests flagged for the admin
+- **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
 
 ---
 
@@ -817,6 +818,11 @@ gets versioned as it ships, not reconstructed later.
 ## v1.87.0 - Stuck audiobook requests
 
 - [x] Audiobook requests with no change for 3+ days raise a low-severity admin alert (counts and titles only) and are marked in the pending list; the alert clears itself. The request sync now bumps `updated_at` only when the status changes.
+
+## v1.87.1 - New in Comics layout
+
+- [x] Comics tiles are one fixed portrait size (a long title no longer widens a card), the duplicate title link under each tile is gone, and the panels after Comics are numbered 05-07, or 06-08 when Comics shows.
+
 
 ## Ideas` section instead of before it. Restored the correct heading and file ordering
 - [x] The background recap-send job now has a startup-time reconciliation sweep (`recapSendLog.reconcileAbandoned()`, called once in `server.js` before any request can claim anything) — if a redeploy interrupts a batch mid-send, every recipient still marked `sending` from a dead process is immediately flipped to `failed` with a clear reason, instead of sitting silently until some unrelated later attempt happens to reclaim it (which, for a given month, might never happen)

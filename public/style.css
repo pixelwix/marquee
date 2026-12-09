@@ -1451,6 +1451,8 @@ body {
 /* ---------- Audiobooks (Recently Added → Books) ---------- */
 .poster-frame.book { aspect-ratio: 1/1; }
 .poster-grid-scroll .poster-card.book-card { flex: 0 0 150px; }
+/* New in Comics: same fixed portrait card as movies; min-width 0 so a long title can never widen it */
+.poster-grid-scroll .poster-card.comic-card { flex: 0 0 130px; min-width: 0; display: block; text-decoration: none; color: inherit; }
 .poster-sub { font-size: 0.7rem; color: var(--muted); margin-top: 0.4rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info-poster.book { aspect-ratio: 1/1; width: 170px; height: auto; align-self: flex-start; }
 .book-series { font-family: var(--mono); font-size: 0.74rem; color: var(--teal); margin: -0.5rem 0 0.85rem; }
