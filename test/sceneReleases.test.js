@@ -293,3 +293,22 @@ test('mergeIngested end to end: the real screenshot scenario -- two 2160p BluRay
     assert.equal(merged[0].res, '1080p'); // best remaining after the 2160p BluRay pair is excluded
   });
 });
+
+test('annotateAndFilterOwned drops movies Radarr already has a file for, keeps tracked-but-missing and unknown ones', () => {
+  const { annotateAndFilterOwned } = require('../lib/sceneReleases');
+  const radarr = [
+    { title: 'Have It', year: 2026, tmdbId: 1, hasFile: true },
+    { title: 'Wanted Only', year: 2026, tmdbId: 2, hasFile: false },
+  ];
+  const items = [
+    { cleanTitle: 'Have It', year: '2026' },
+    { cleanTitle: 'Wanted Only', year: '2026' },
+    { cleanTitle: 'Not In Radarr', year: '2026' },
+  ];
+  const out = annotateAndFilterOwned(items, radarr);
+  assert.deepEqual(out.map((i) => i.cleanTitle), ['Wanted Only', 'Not In Radarr']);
+  assert.equal(out[0].tracked, true);
+  assert.equal(out[0].tmdbId, 2);
+  assert.equal(out[1].tracked, false);
+  assert.equal(out[1].tmdbId, null);
+});

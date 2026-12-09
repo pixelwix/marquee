@@ -1,7 +1,7 @@
 const express = require('express');
 const axios = require('axios');
 const requireAuth = require('./requireAuth');
-const { loadItems, findTrackedMatch } = require('../lib/sceneReleases');
+const { loadItems, annotateAndFilterOwned } = require('../lib/sceneReleases');
 const router = express.Router();
 
 // lib/sceneReleases.js polls the feed and writes this file in-process (see
@@ -15,10 +15,8 @@ router.get('/', requireAuth, async (req, res) => {
     const { data: radarrMovies } = await axios.get(`${process.env.RADARR_URL}/api/v3/movie`, {
       headers: { 'X-Api-Key': process.env.RADARR_API_KEY },
     });
-    res.json(items.map((item) => {
-      const match = findTrackedMatch(item.cleanTitle, item.year, radarrMovies);
-      return { ...item, tracked: !!match, tmdbId: match?.tmdbId ?? null };
-    }));
+    // Movies Radarr already has a file for are left off the list.
+    res.json(annotateAndFilterOwned(items, radarrMovies));
   } catch (err) {
     console.error('scene-releases tracked-status lookup error:', err.code || err.response?.status, err.message);
     // Radarr being briefly unreachable shouldn't take the whole panel down —

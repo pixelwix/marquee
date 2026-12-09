@@ -1,6 +1,6 @@
 {
   "name": "marquee",
-  "version": "1.88.0",
+  "version": "1.88.1",
   "description": "Marquee — a self-hosted dashboard for your Plex family",
   "main": "server.js",
   "type": "commonjs",
