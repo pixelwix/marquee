@@ -1694,3 +1694,11 @@ a.ov-health:hover { background: var(--input-bg); }
   .admin-nav .nav-group { display: none; }
   .overview-greet h2 { font-size: 1.4rem; }
 }
+
+/* Shared admin page header (v1.94.0): title + one-line summary on the left, actions on the right.
+   Same look as the Overview greeting; every admin page opens with one. */
+.page-head { grid-column: span 4; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.page-head h2 { margin: 0; font-family: var(--display); font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.page-head p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.page-head .page-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+@media (max-width: 860px) { .page-head h2 { font-size: 1.4rem; } }
