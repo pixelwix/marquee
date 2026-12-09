@@ -95,6 +95,7 @@ function showDashboard(owner) {
   loadRecentlyWatched();
   loadTopOfMonth();
   loadRecentlyAdded();
+  loadComics();
   loadYearRecapBanner();
   loadAiringToday();
   loadUpcoming();
@@ -119,6 +120,7 @@ function refreshDashboard() {
     loadRecentlyWatched(),
     loadTopOfMonth(),
     loadRecentlyAdded(),
+    loadComics(),
     loadAiringToday(),
     loadUpcoming(),
     loadDownloads(),
@@ -509,6 +511,39 @@ function renderBooksRow(books, cap) {
       `).join('')}
     </div>
   `;
+}
+
+// ---------- New in Comics ----------
+// Hidden unless the server reports a configured comics library; a BookOrbit
+// outage just leaves the tile hidden.
+async function loadComics() {
+  const panel = document.getElementById('panel-comics');
+  const body = document.getElementById('comics-body');
+  if (!panel || !body) return;
+  try {
+    const data = await api('/api/comics/recently-added');
+    const items = data.configured ? data.items : [];
+    panel.classList.toggle('hidden', !items.length);
+    body.innerHTML = `
+      <div class="poster-grid poster-grid-scroll">
+        ${items.map(c => {
+          const label = c.count > 1 ? `${c.series} \u2014 ${c.count} new` : `${c.series} ${c.newestIssue}`;
+          const tag = c.link ? 'a' : 'div';
+          const href = c.link ? ` href="${escapeHtml(c.link)}" target="_blank" rel="noopener noreferrer"` : '';
+          return `
+          <${tag} class="poster-card book-card"${href}>
+            <div class="poster-frame">
+              <img class="poster-img" src="${escapeHtml(c.cover || '')}" loading="lazy" onerror="this.style.visibility='hidden'">
+              ${c.addedAt ? `<span class="poster-badge">${timeAgo(c.addedAt)}</span>` : ''}
+              <div class="poster-overlay"><span class="poster-overlay-text">${escapeHtml(label)}</span></div>
+            </div>
+            <div class="poster-sub">${escapeHtml(label)}</div>
+          </${tag}>`;
+        }).join('')}
+      </div>`;
+  } catch (e) {
+    panel.classList.add('hidden');
+  }
 }
 
 // ---------- Airing Today ----------

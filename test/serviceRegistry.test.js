@@ -10,7 +10,7 @@ test('serviceRegistry includes audiobooks service with all integration fields', 
   assert.equal(service.label, 'Audiobooks');
 
   const expectedKeys = [
-    'BOOKORBIT_URL', 'BOOKORBIT_API_KEY', 'BOOKORBIT_LIBRARY_ID', 'BOOKORBIT_PUBLIC_URL',
+    'BOOKORBIT_URL', 'BOOKORBIT_API_KEY', 'BOOKORBIT_LIBRARY_ID', 'BOOKORBIT_COMICS_LIBRARY_ID', 'BOOKORBIT_PUBLIC_URL',
     'ABS_URL', 'ABS_API_KEY', 'ABS_LIBRARY_ID', 'ABS_PUBLIC_URL',
     'RMAB_URL', 'RMAB_API_TOKEN',
     'ABB_BRIDGE_URL', 'ABB_BRIDGE_TOKEN'

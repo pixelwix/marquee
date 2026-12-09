@@ -178,6 +178,7 @@ app.use('/api/collection-gaps', require('./routes/collectionGaps'));
 app.use('/api/changelog', require('./routes/changelog'));
 app.use('/api/scripts', require('./routes/scripts'));
 app.use('/api/audiobooks', require('./routes/audiobooks'));
+app.use('/api/comics', require('./routes/comics'));
 app.use('/api/books', require('./routes/books'));
 // Deliberately mounted outside /api — sw.js's fetch handler only skips
 // caching requests under /api/, so keeping this bare lets the existing
