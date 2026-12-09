@@ -1,1 +1,151 @@
-/* Admin people page styles (v1.94.0). Owned by one workstream; use theme tokens from style.css. */
+/* Admin people page styles (v1.94.0). Owned by one workstream; use theme tokens from style.css.
+   Sign-ins & Invites, Notice Board, Newsletter, Privacy & Visibility, in the Overview's language
+   (style.css "Rich Overview"): status colour on the left edge, rows split by hairlines, mono
+   micro-labels, .ov-chip chips. Theme tokens only, and every rule is scoped to these pages'
+   panels so no other admin page changes. */
+
+/* ---- Shared on these pages ---- */
+#newsletter-head a.pill-btn { text-decoration: none; }
+.pp-mlabel { display: block; font: 500 0.64rem var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+#panel-invite .pp-group + .pp-group,
+#panel-notice .pp-group,
+#panel-newsletter .pp-group + .pp-group { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--input-border); }
+:is(#panel-invite, #panel-notice, #panel-newsletter) .pp-group > .admin-subhead { margin: 0 0 0.4rem; }
+:is(#panel-invite, #panel-newsletter) .pp-group > .settings-section-row { margin-bottom: 0.4rem; }
+:is(#panel-invite, #panel-newsletter) .pp-group > .settings-field-block-desc,
+#settings-privacy-tab > .settings-field-block-desc { margin: 0 0 0.75rem; line-height: 1.45; max-width: 72ch; }
+:is(#panel-invite, #panel-notice, #panel-newsletter, #panel-privacy) input[type="checkbox"] { accent-color: var(--teal); }
+:is(#panel-invite, #panel-notice, #panel-newsletter, #panel-privacy) .settings-edit-actions { margin-top: 0.9rem; }
+:is(#panel-invite, #panel-notice, #panel-newsletter, #panel-privacy) .btn-primary:disabled { opacity: 0.45; cursor: default; }
+/* One clear primary action, sized to its label and kept to the right on wide screens;
+   full width (style.css's default for this row) on phones. */
+@media (min-width: 601px) {
+  :is(#panel-invite, #panel-notice, #panel-newsletter, #panel-privacy) .settings-edit-actions { justify-content: flex-end; }
+  :is(#panel-invite, #panel-notice, #panel-newsletter, #panel-privacy) .settings-edit-actions > :is(.btn-primary, .pill-btn) { flex: none; width: auto; min-width: 10rem; padding: 0.7rem 1.4rem; }
+}
+
+/* ---- Sign-ins: compact rows, several columns on wide screens ---- */
+#admin-logins-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); column-gap: 1.5rem; overflow: hidden; }
+#admin-logins-body > :not(.login-row) { grid-column: 1 / -1; }
+/* margin-top:-1px tucks each row's top hairline under the one above, and the
+   list's overflow:hidden clips the first row's, so every column starts clean. */
+#admin-logins-body .login-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.65rem; align-items: center; min-width: 0; padding: 0.55rem 0; margin-top: -1px; border-top: 1px solid var(--input-border); }
+#admin-logins-body .login-row > div { display: contents; }
+#admin-logins-body .login-avatar { width: 30px; height: 30px; background: var(--input-bg); box-shadow: 0 0 0 1px var(--input-border); }
+#admin-logins-body .login-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+#admin-logins-body .login-time { font: 500 0.68rem var(--mono); padding: 0.1rem 0.5rem; border-radius: 99px; background: var(--input-bg); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#admin-logins-body .login-row[data-recency="day"] .login-avatar { box-shadow: 0 0 0 2px var(--teal); }
+#admin-logins-body .login-row[data-recency="day"] .login-time { color: var(--teal); }
+#admin-logins-body .login-row[data-recency="older"] .login-name { color: var(--muted); font-weight: 500; }
+
+/* ---- Invite form ---- */
+#panel-invite #invite-email-input { max-width: 26rem; }
+#panel-invite .invite-library-list { gap: 0.4rem; }
+#panel-invite .invite-library-option { border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); font-size: 0.8rem; padding: 0.35rem 0.75rem; transition: border-color 0.15s ease, color 0.15s ease; }
+#panel-invite .invite-library-option:has(input:checked) { border-color: var(--teal); color: var(--teal); }
+
+/* ---- Current shares: LED (teal = accepted, amber = invite pending) | who | actions ---- */
+#invite-shares-body .invite-share-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.75rem; row-gap: 0.5rem; align-items: start; padding: 0.7rem 0; border-bottom: 1px solid var(--input-border); }
+#invite-shares-body .invite-share-row:last-child { border-bottom: 0; }
+#invite-shares-body .invite-share-row::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--teal); margin-top: 0.38rem; }
+#invite-shares-body .invite-share-row[data-pending="true"]::before { background: var(--amber); }
+#invite-shares-body .invite-share-main { gap: 0.2rem; min-width: 0; }
+#invite-shares-body .now-meta { flex-wrap: wrap; overflow-wrap: anywhere; }
+#invite-shares-body .invite-library-tags { gap: 0.3rem; margin-top: 0.2rem; }
+#invite-shares-body .invite-library-tag { font: 500 0.66rem var(--mono); padding: 0.1rem 0.5rem; border-radius: 99px; background: var(--input-bg); color: var(--muted); }
+#invite-shares-body .invite-share-actions { margin-top: 0; }
+#invite-shares-body .invite-revoke-btn { color: var(--danger); }
+#invite-shares-body .invite-share-edit { grid-column: 2 / -1; margin-top: 0; border-top: 1px dashed var(--input-border); }
+
+/* ---- Notice Board: the live notice as a row, then the editor ---- */
+#panel-notice .pp-notice-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem; align-items: start; padding: 0.85rem 1rem; border: 1px solid var(--input-border); border-radius: 12px; background: var(--input-bg); box-shadow: inset 3px 0 0 var(--muted); }
+#panel-notice .pp-notice-current[data-status="active"] { box-shadow: inset 3px 0 0 var(--teal); }
+#panel-notice .pp-notice-current[data-status="scheduled"] { box-shadow: inset 3px 0 0 var(--amber); }
+#panel-notice .pp-notice-main { min-width: 0; }
+#panel-notice #notice-current-chip { background: var(--card); }
+#panel-notice .pp-notice-msg { margin-top: 0.35rem; font-weight: 600; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#panel-notice .pp-notice-msg:empty { display: none; }
+#panel-notice #notice-status-text { margin: 0.3rem 0 0; font: 0.8rem/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+#panel-notice .notice-preset-row { gap: 0.4rem; margin-bottom: 0.4rem; }
+#panel-notice #notice-message-input { min-height: 5.5rem; resize: vertical; font-family: var(--body); line-height: 1.45; }
+#panel-notice .pp-counter { margin-top: 0.3rem; text-align: right; font: 500 0.66rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+#panel-notice .pp-counter.near { color: var(--amber); }
+#panel-notice .pp-notice-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.2rem; margin-top: 0.9rem; }
+#panel-notice .pp-notice-when .settings-field-block + .settings-field-block { margin-top: 0; }
+#panel-notice #notice-clear-btn { color: var(--danger); }
+
+/* ---- Newsletter: labelled groups; recap list beside test email + history on wide screens ---- */
+#panel-newsletter .pp-inline { display: flex; gap: 0.5rem; align-items: center; }
+#panel-newsletter .pp-inline .settings-input-full { flex: 1; min-width: 0; }
+#panel-newsletter .pp-inline .pill-btn { white-space: nowrap; padding: 0.55rem 0.8rem; }
+#panel-newsletter .newsletter-resend-toggle { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.8rem; }
+#newsletter-candidates-body { border-top: 1px solid var(--input-border); }
+#newsletter-candidates-body .newsletter-candidate-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.2rem 0.7rem; align-items: center; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--input-border); }
+#newsletter-candidates-body .newsletter-candidate-row .now-meta { margin: 0; justify-self: end; text-align: right; }
+#newsletter-candidates-body .newsletter-candidate-row:not(.newsletter-candidate-row-disabled):hover { background: var(--input-bg); }
+#newsletter-candidates-body .newsletter-candidate-row:has(.newsletter-candidate-checkbox:checked) { background: color-mix(in srgb, var(--teal) 9%, transparent); }
+#newsletter-candidates-body .newsletter-candidate-row[data-sent="true"] { box-shadow: inset 3px 0 0 var(--teal); }
+/* History rows get a status chip from admin-people.js (data-state); the dot it replaces
+   stays for any row the script has not reached. */
+#newsletter-history-body .audit-row { border-bottom-color: var(--input-border); padding: 0.55rem 0; }
+#newsletter-history-body .audit-row[data-state] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.7rem; align-items: center; }
+#newsletter-history-body .audit-row[data-state] .state-dot { display: none; }
+#newsletter-history-body .audit-row[data-state="failed"] { box-shadow: inset 3px 0 0 var(--danger); padding-left: 0.7rem; }
+#newsletter-history-body .audit-row[data-state="sending"] { box-shadow: inset 3px 0 0 var(--amber); padding-left: 0.7rem; }
+#newsletter-history-body .now-meta { flex-wrap: wrap; overflow-wrap: anywhere; }
+@media (min-width: 1100px) {
+  #settings-newsletter-tab { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "recap test" "recap history"; column-gap: 1.6rem; align-items: start; }
+  #panel-newsletter .pp-group.pp-news-recap { grid-area: recap; margin: 0; padding: 0; border: 0; }
+  #panel-newsletter .pp-news-test { grid-area: test; }
+  #panel-newsletter .pp-news-history { grid-area: history; align-self: stretch; }
+  #panel-newsletter .pp-news-test,
+  #panel-newsletter .pp-news-history { padding-left: 1.6rem; border-left: 1px solid var(--input-border); }
+  #panel-newsletter .pp-news-test { margin: 0; padding-bottom: 0.2rem; }
+  #panel-newsletter .pp-news-test .pp-inline { flex-direction: column; align-items: stretch; }
+  #panel-newsletter .pp-news-test .pp-inline .pill-btn { align-self: flex-end; }
+}
+
+/* ---- Privacy & Visibility: presets, then one row per setting with a line on what it does ---- */
+#panel-privacy .pp-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin: 0 0 0.9rem; }
+#panel-privacy .pp-presets .notice-preset-row { margin: 0; gap: 0.4rem; }
+#panel-privacy [id^="privacy-preset-"][aria-pressed="true"] { color: var(--teal); border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, transparent); }
+#panel-privacy .pp-settings-list { border-top: 1px solid var(--input-border); }
+#panel-privacy .pp-setting { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 19rem); gap: 0.45rem 1.2rem; align-items: center; margin: 0; padding: 0.75rem 0.2rem 0.75rem 0.75rem; border-bottom: 1px solid var(--input-border); transition: box-shadow 0.15s ease; }
+#panel-privacy .pp-setting + .pp-setting { margin-top: 0; }
+#panel-privacy .pp-setting-text { min-width: 0; }
+#panel-privacy .pp-setting .settings-field-block-label { margin: 0; }
+#panel-privacy .pp-setting-desc { margin: 0.15rem 0 0; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+#panel-privacy .pp-setting select { width: 100%; }
+#panel-privacy .pp-setting.is-dirty { box-shadow: inset 3px 0 0 var(--amber); }
+#panel-privacy .pp-setting.is-dirty :is(.settings-field-block-label, .privacy-origins-toggle-label)::after { content: "unsaved"; margin-left: 0.5rem; font: 500 0.62rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--amber); }
+#panel-privacy .pp-setting-toggle { grid-template-columns: minmax(0, 1fr); }
+/* The Stream Origins checkbox keeps its label; it just moves to the row's right edge as a switch. */
+#panel-privacy .privacy-origins-toggle-label { margin: 0; padding: 0; border-left: 0; gap: 0.6rem; font-size: 0.85rem; font-weight: 600; color: var(--text); cursor: pointer; }
+#panel-privacy #privacy-origins-input { order: 2; margin: 0 0 0 auto; flex: none; appearance: none; -webkit-appearance: none; position: relative; width: 2.4rem; height: 1.35rem; border-radius: 99px; border: 1px solid var(--input-border); background: var(--input-bg); cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+#panel-privacy #privacy-origins-input::before { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.35rem - 6px); height: calc(1.35rem - 6px); border-radius: 50%; background: var(--muted); transition: transform 0.15s ease, background 0.15s ease; }
+#panel-privacy #privacy-origins-input:checked { background: var(--teal); border-color: var(--teal); }
+#panel-privacy #privacy-origins-input:checked::before { transform: translateX(1.05rem); background: var(--bg); }
+#panel-privacy #privacy-origins-input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+#panel-privacy .pp-savebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 1rem; }
+#panel-privacy .pp-savebar .settings-edit-actions { margin: 0 0 0 auto; }
+#panel-privacy .pp-save-note { display: inline-flex; align-items: center; gap: 0.45rem; font: 500 0.72rem var(--mono); color: var(--muted); }
+#panel-privacy .pp-save-note:empty { display: none; }
+#panel-privacy .pp-save-note::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+#panel-privacy .pp-save-note[data-state="ok"] { color: var(--teal); }
+#panel-privacy .pp-save-note[data-state="warn"] { color: var(--amber); }
+
+/* ---- Phones ---- */
+@media (max-width: 600px) {
+  #invite-shares-body .invite-share-row { grid-template-columns: auto minmax(0, 1fr); }
+  #invite-shares-body .invite-share-actions { grid-column: 2; }
+  #invite-shares-body .invite-share-edit { grid-column: 1 / -1; }
+  #panel-invite #invite-email-input { max-width: none; }
+  #panel-notice .pp-notice-when { grid-template-columns: minmax(0, 1fr); }
+  #panel-newsletter .pp-inline { flex-direction: column; align-items: stretch; }
+  #panel-newsletter .pp-inline .pill-btn { justify-content: center; }
+  #newsletter-candidates-body .newsletter-candidate-row { grid-template-columns: auto minmax(0, 1fr); }
+  #newsletter-candidates-body .newsletter-candidate-row .now-meta { grid-column: 2; justify-self: start; text-align: left; }
+  #panel-privacy .pp-setting { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  #panel-privacy .pp-savebar { flex-direction: column; align-items: stretch; }
+  #panel-privacy .pp-savebar .settings-edit-actions { margin: 0; }
+}

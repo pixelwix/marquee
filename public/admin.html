@@ -255,6 +255,13 @@
       </div>
     </section>
 
+    <!-- People & content pages (v1.94.0): each opens with a page head whose summary
+         public/admin-people.js fills from the rows the loaders render. -->
+    <section class="page-head" id="people-head" data-section="people">
+      <div><h2>Sign-ins &amp; Invites</h2><p id="people-head-sub">Who has signed in lately, and who can reach the server.</p></div>
+      <div class="page-actions"><button type="button" class="pill-btn" id="people-invite-jump">Invite someone</button></div>
+    </section>
+
     <section class="card span4 admin-page" id="panel-signins" data-section="people">
       <div class="card-label"><span class="chan">CH.16</span> Recent Sign-ins</div>
       <div id="settings-signins-tab" class="settings-body hidden">
@@ -265,97 +272,133 @@
     <section class="card span4 admin-page" id="panel-invite" data-section="people">
       <div class="card-label"><span class="chan">CH.17</span> Invite to Plex</div>
       <div id="settings-invite-tab" class="settings-body hidden">
-        <div class="settings-section-row">
-          <h4 class="admin-subhead">Invite Someone</h4>
-          <button id="invite-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
-        </div>
-        <p class="settings-field-block-desc">Grants Plex access to exactly the libraries checked below, and sends a welcome email alongside Plex's own invite notification. "Send Test Email" previews the welcome email without granting any access.</p>
-        <p id="invite-test-email-status" class="settings-status hidden"></p>
+        <div class="pp-group pp-invite-form">
+          <div class="settings-section-row">
+            <h4 class="admin-subhead">Invite Someone</h4>
+            <button id="invite-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
+          </div>
+          <p class="settings-field-block-desc">Grants Plex access to exactly the libraries checked below, and sends a welcome email alongside Plex's own invite notification. "Send Test Email" previews the welcome email without granting any access.</p>
+          <p id="invite-test-email-status" class="settings-status hidden"></p>
 
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Email address</label>
-          <input id="invite-email-input" class="settings-input-full" type="email" placeholder="friend@example.com" autocomplete="off">
+          <div class="settings-field-block">
+            <label class="settings-field-block-label" for="invite-email-input">Email address</label>
+            <input id="invite-email-input" class="settings-input-full" type="email" placeholder="friend@example.com" autocomplete="off">
+          </div>
+          <div class="settings-field-block">
+            <label class="settings-field-block-label">Library access</label>
+            <div id="invite-libraries-body"><p class="empty-state">Loading…</p></div>
+          </div>
+          <div class="settings-edit-actions">
+            <button id="invite-send-btn" class="btn-primary" disabled>Send Invite</button>
+          </div>
+          <p id="invite-send-status" class="settings-status hidden"></p>
         </div>
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Library access</label>
-          <div id="invite-libraries-body"><p class="empty-state">Loading…</p></div>
-        </div>
-        <div class="settings-edit-actions">
-          <button id="invite-send-btn" class="btn-primary" disabled>Send Invite</button>
-        </div>
-        <p id="invite-send-status" class="settings-status hidden"></p>
 
-        <h4 class="admin-subhead">Current Shares</h4>
-        <p class="settings-field-block-desc">Everyone who currently has access, and to which libraries. Editing changes access immediately.</p>
-        <div id="invite-shares-body"><p class="empty-state">Loading…</p></div>
+        <div class="pp-group pp-shares">
+          <div class="settings-section-row">
+            <h4 class="admin-subhead">Current Shares</h4>
+            <span class="ov-chip" id="invite-shares-count" hidden></span>
+          </div>
+          <p class="settings-field-block-desc">Everyone who currently has access, and to which libraries. Editing changes access immediately.</p>
+          <div id="invite-shares-body"><p class="empty-state">Loading…</p></div>
+        </div>
       </div>
+    </section>
+
+    <section class="page-head" id="notice-head" data-section="notice">
+      <div><h2>Notice Board</h2><p id="notice-head-sub">One message on the family dashboard, shown for as long as you choose.</p></div>
     </section>
 
     <section class="card span4 admin-page" id="panel-notice" data-section="notice">
       <div class="card-label"><span class="chan">CH.18</span> Notice Board</div>
       <div id="settings-notice-tab" class="settings-body hidden">
-        <p id="notice-status-text" class="discover-label"></p>
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Message</label>
-          <div class="notice-preset-row">
-            <button type="button" class="pill-btn" data-preset="hardware">Hardware Issue</button>
-            <button type="button" class="pill-btn" data-preset="network">Network Issue</button>
-            <button type="button" class="pill-btn" data-preset="software">Software Issue</button>
+        <div class="pp-notice-current" id="notice-current" data-status="loading">
+          <div class="pp-notice-main">
+            <span class="pp-mlabel">On the dashboard</span>
+            <div class="pp-notice-msg" id="notice-current-msg"></div>
+            <p id="notice-status-text" class="discover-label"></p>
           </div>
-          <div class="notice-preset-row notice-preset-row-fun">
-            <button type="button" class="pill-btn" data-preset="touchGrass">Touch Grass</button>
-            <button type="button" class="pill-btn" data-preset="watchedEverything">Watched Everything</button>
-            <button type="button" class="pill-btn" data-preset="skynetWisdom">Skynet Wisdom</button>
+          <span class="ov-chip" id="notice-current-chip" hidden></span>
+        </div>
+
+        <div class="pp-group pp-notice-editor">
+          <h4 class="admin-subhead">Post a notice</h4>
+          <div class="settings-field-block">
+            <label class="settings-field-block-label" for="notice-message-input">Message</label>
+            <div class="notice-preset-row">
+              <button type="button" class="pill-btn" data-preset="hardware">Hardware Issue</button>
+              <button type="button" class="pill-btn" data-preset="network">Network Issue</button>
+              <button type="button" class="pill-btn" data-preset="software">Software Issue</button>
+            </div>
+            <div class="notice-preset-row notice-preset-row-fun">
+              <button type="button" class="pill-btn" data-preset="touchGrass">Touch Grass</button>
+              <button type="button" class="pill-btn" data-preset="watchedEverything">Watched Everything</button>
+              <button type="button" class="pill-btn" data-preset="skynetWisdom">Skynet Wisdom</button>
+            </div>
+            <textarea id="notice-message-input" class="settings-input-full" rows="3" maxlength="500"
+              placeholder="e.g. Server will be down Monday night for routine maintenance."></textarea>
+            <div class="pp-counter" id="notice-message-count">0 / 500</div>
           </div>
-          <textarea id="notice-message-input" class="settings-input-full" rows="3" maxlength="500"
-            placeholder="e.g. Server will be down Monday night for routine maintenance."></textarea>
+          <div class="pp-notice-when">
+            <div class="settings-field-block">
+              <label class="settings-field-block-label" for="notice-starts-input">Starts showing</label>
+              <input id="notice-starts-input" class="settings-input-full" type="datetime-local">
+              <p class="settings-field-block-desc">Leave blank to show as soon as you post it.</p>
+            </div>
+            <div class="settings-field-block">
+              <label class="settings-field-block-label" for="notice-ends-input">Stops showing</label>
+              <input id="notice-ends-input" class="settings-input-full" type="datetime-local">
+              <p class="settings-field-block-desc">Leave blank to show until you clear it.</p>
+            </div>
+          </div>
+          <div class="settings-edit-actions">
+            <button id="notice-clear-btn" class="pill-btn hidden">Clear Notice</button>
+            <button id="notice-save-btn" class="btn-primary">Post Notice</button>
+          </div>
+          <p id="notice-save-status" class="settings-status hidden"></p>
         </div>
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Starts showing</label>
-          <input id="notice-starts-input" class="settings-input-full" type="datetime-local">
-          <p class="settings-field-block-desc">Leave blank to show as soon as you post it.</p>
-        </div>
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Stops showing</label>
-          <input id="notice-ends-input" class="settings-input-full" type="datetime-local">
-          <p class="settings-field-block-desc">Leave blank to show until you clear it.</p>
-        </div>
-        <div class="settings-edit-actions">
-          <button id="notice-clear-btn" class="pill-btn hidden">Clear Notice</button>
-          <button id="notice-save-btn" class="btn-primary">Post Notice</button>
-        </div>
-        <p id="notice-save-status" class="settings-status hidden"></p>
       </div>
+    </section>
+
+    <section class="page-head" id="newsletter-head" data-section="newsletter">
+      <div><h2>Newsletter</h2><p id="newsletter-head-sub">Monthly recap emails, sent only to the people you pick.</p></div>
+      <div class="page-actions"><a class="pill-btn" href="/year-recap.html?settings">Annual recap settings</a></div>
     </section>
 
     <section class="card span4 admin-page" id="panel-newsletter" data-section="newsletter">
       <div class="card-label"><span class="chan">CH.19</span> Newsletter</div>
       <div id="settings-newsletter-tab" class="settings-body hidden">
-        <p><a class="pill-btn" href="/year-recap.html?settings">Annual recap settings</a></p>
-        <div class="settings-section-row">
+        <div class="pp-group pp-news-test">
           <h4 class="admin-subhead">Configuration</h4>
-          <button id="newsletter-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
+          <p class="settings-field-block-desc">Confirms the whole pipeline — SMTP credentials, Tautulli's notifier, network path — not just that config values are set. Sends to your own email on file unless you enter one below.</p>
+          <div class="pp-inline">
+            <input id="newsletter-test-email-to" class="settings-input-full" type="email" placeholder="Leave blank to use your own email on file" autocomplete="off" aria-label="Test email address">
+            <button id="newsletter-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
+          </div>
+          <p id="newsletter-test-email-status" class="settings-status hidden"></p>
         </div>
-        <p class="settings-field-block-desc">Confirms the whole pipeline — SMTP credentials, Tautulli's notifier, network path — not just that config values are set. Sends to your own email on file unless you enter one below.</p>
-        <input id="newsletter-test-email-to" class="settings-input-full" type="email" placeholder="Leave blank to use your own email on file" autocomplete="off">
-        <p id="newsletter-test-email-status" class="settings-status hidden"></p>
 
-        <div class="settings-section-row settings-section-row-spaced">
-          <h4 class="admin-subhead" id="newsletter-period-label">Monthly Recap</h4>
-          <button id="newsletter-select-all-btn" class="pill-btn">Select All</button>
+        <div class="pp-group pp-news-recap">
+          <div class="settings-section-row">
+            <h4 class="admin-subhead" id="newsletter-period-label">Monthly Recap</h4>
+            <button id="newsletter-select-all-btn" class="pill-btn">Select All</button>
+          </div>
+          <p class="settings-field-block-desc">Only people with real activity this month are listed. Nothing sends automatically — pick who gets it below.</p>
+          <label class="newsletter-resend-toggle">
+            <input id="newsletter-allow-resend" type="checkbox">
+            Allow explicit resends to people already sent this month
+          </label>
+          <div id="newsletter-candidates-body"><p class="empty-state">Loading…</p></div>
+          <div class="settings-edit-actions">
+            <button id="newsletter-send-btn" class="btn-primary" disabled>Send Recap</button>
+          </div>
+          <p id="newsletter-send-status" class="settings-status hidden"></p>
         </div>
-        <p class="settings-field-block-desc">Only people with real activity this month are listed. Nothing sends automatically — pick who gets it below.</p>
-        <label class="newsletter-resend-toggle">
-          <input id="newsletter-allow-resend" type="checkbox">
-          Allow explicit resends to people already sent this month
-        </label>
-        <div id="newsletter-candidates-body"><p class="empty-state">Loading…</p></div>
-        <div class="settings-edit-actions">
-          <button id="newsletter-send-btn" class="btn-primary" disabled>Send Recap</button>
+
+        <div class="pp-group pp-news-history">
+          <h4 class="admin-subhead">Recent Send History</h4>
+          <div id="newsletter-history-body"><p class="empty-state">Loading…</p></div>
         </div>
-        <p id="newsletter-send-status" class="settings-status hidden"></p>
-        <h4 class="admin-subhead">Recent Send History</h4>
-        <div id="newsletter-history-body"><p class="empty-state">Loading…</p></div>
       </div>
     </section>
 
@@ -391,57 +434,87 @@
       </div>
     </section>
 
+    <section class="page-head" id="privacy-head" data-section="privacy">
+      <div><h2>Privacy &amp; Visibility</h2><p id="privacy-head-sub">What family members see of each other.</p></div>
+      <div class="page-actions"><span class="ov-chip" id="privacy-save-state" hidden></span></div>
+    </section>
+
     <section class="card span4 admin-page" id="panel-privacy" data-section="privacy">
       <div class="card-label"><span class="chan">CH.22</span> Privacy &amp; Visibility</div>
       <div id="settings-privacy-tab" class="settings-body hidden">
         <p class="settings-field-block-desc">Controls what non-owner family members see in Now Playing and Top of the Month. You always see everything in full, and everyone always sees their own stream in full — this only affects what they see of <em>each other</em>. Saving restarts the container to apply.</p>
-        <div class="notice-preset-row">
-          <button type="button" class="pill-btn" id="privacy-preset-strict">🛡️ Strict</button>
-          <button type="button" class="pill-btn" id="privacy-preset-family">🏠 Family</button>
-          <button type="button" class="pill-btn" id="privacy-preset-open">🔓 Full Open</button>
-          <label class="newsletter-resend-toggle privacy-origins-toggle-label">
-            <input id="privacy-origins-input" type="checkbox">
-            🌍 Show Stream Origins map
-          </label>
+        <div class="pp-presets">
+          <span class="pp-mlabel">Presets</span>
+          <div class="notice-preset-row">
+            <button type="button" class="pill-btn" id="privacy-preset-strict">🛡️ Strict</button>
+            <button type="button" class="pill-btn" id="privacy-preset-family">🏠 Family</button>
+            <button type="button" class="pill-btn" id="privacy-preset-open">🔓 Full Open</button>
+          </div>
         </div>
 
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Who's watching</label>
-          <select id="privacy-identity-input" class="settings-input-full">
-            <option value="full">Full name</option>
-            <option value="mask_usernames">Masked (J***e)</option>
-            <option value="generic_labels">"Family Member"</option>
-            <option value="hide_identity">Hidden entirely</option>
-          </select>
-        </div>
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">What they're watching</label>
-          <select id="privacy-media-input" class="settings-input-full">
-            <option value="full_details">Full title</option>
-            <option value="show_name_only">Series name only (no episode)</option>
-            <option value="category_only">Category only ("Watching a Movie")</option>
-            <option value="blur_artwork">Full title, poster blurred</option>
-          </select>
-        </div>
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Device &amp; stream detail</label>
-          <select id="privacy-technical-input" class="settings-input-full">
-            <option value="full_technical">Full detail (player, codecs, bitrate)</option>
-            <option value="hide_device_info">Hide player/app/device only</option>
-            <option value="hide_all_technical">Hide all technical detail</option>
-          </select>
-        </div>
-        <div class="settings-field-block">
-          <label class="settings-field-block-label">Top of the Month leaderboard</label>
-          <select id="privacy-stats-input" class="settings-input-full">
-            <option value="full_leaderboard">Full names &amp; avatars</option>
-            <option value="anonymous_leaderboard">Anonymous ("User #1")</option>
-            <option value="disable_leaderboard">Hidden from non-owners</option>
-          </select>
+        <div class="pp-settings-list">
+          <div class="settings-field-block pp-setting">
+            <div class="pp-setting-text">
+              <label class="settings-field-block-label" for="privacy-identity-input">Who's watching</label>
+              <p class="pp-setting-desc">How other people's names show in Now Playing.</p>
+            </div>
+            <select id="privacy-identity-input" class="settings-input-full">
+              <option value="full">Full name</option>
+              <option value="mask_usernames">Masked (J***e)</option>
+              <option value="generic_labels">"Family Member"</option>
+              <option value="hide_identity">Hidden entirely</option>
+            </select>
+          </div>
+          <div class="settings-field-block pp-setting">
+            <div class="pp-setting-text">
+              <label class="settings-field-block-label" for="privacy-media-input">What they're watching</label>
+              <p class="pp-setting-desc">How much of someone else's title and poster shows.</p>
+            </div>
+            <select id="privacy-media-input" class="settings-input-full">
+              <option value="full_details">Full title</option>
+              <option value="show_name_only">Series name only (no episode)</option>
+              <option value="category_only">Category only ("Watching a Movie")</option>
+              <option value="blur_artwork">Full title, poster blurred</option>
+            </select>
+          </div>
+          <div class="settings-field-block pp-setting">
+            <div class="pp-setting-text">
+              <label class="settings-field-block-label" for="privacy-technical-input">Device &amp; stream detail</label>
+              <p class="pp-setting-desc">Player, app and stream quality on other people's streams.</p>
+            </div>
+            <select id="privacy-technical-input" class="settings-input-full">
+              <option value="full_technical">Full detail (player, codecs, bitrate)</option>
+              <option value="hide_device_info">Hide player/app/device only</option>
+              <option value="hide_all_technical">Hide all technical detail</option>
+            </select>
+          </div>
+          <div class="settings-field-block pp-setting">
+            <div class="pp-setting-text">
+              <label class="settings-field-block-label" for="privacy-stats-input">Top of the Month leaderboard</label>
+              <p class="pp-setting-desc">How other people appear on the monthly leaderboard.</p>
+            </div>
+            <select id="privacy-stats-input" class="settings-input-full">
+              <option value="full_leaderboard">Full names &amp; avatars</option>
+              <option value="anonymous_leaderboard">Anonymous ("User #1")</option>
+              <option value="disable_leaderboard">Hidden from non-owners</option>
+            </select>
+          </div>
+          <div class="settings-field-block pp-setting pp-setting-toggle">
+            <div class="pp-setting-text">
+              <label class="newsletter-resend-toggle privacy-origins-toggle-label">
+                <input id="privacy-origins-input" type="checkbox">
+                🌍 Show Stream Origins map
+              </label>
+              <p class="pp-setting-desc">The map panel is retired from this page; the setting is kept.</p>
+            </div>
+          </div>
         </div>
 
-        <div class="settings-edit-actions">
-          <button id="privacy-save-btn" class="btn-primary">Save Privacy Settings</button>
+        <div class="pp-savebar">
+          <span class="pp-save-note" id="privacy-dirty-note"></span>
+          <div class="settings-edit-actions">
+            <button id="privacy-save-btn" class="btn-primary">Save Privacy Settings</button>
+          </div>
         </div>
         <p id="privacy-save-status" class="settings-status hidden"></p>
       </div>
