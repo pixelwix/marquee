@@ -3,6 +3,18 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-09 (evening) — v1.88.1 to v1.92.1: admin page redesign
+
+- **Goal**: owner asked for a redesign of the whole admin page (too long, cramped Settings popup, hard to see what needs attention, inconsistent), plus a clean-up of Scheduled Scripts and Scene Releases.
+- **How**: static mockup first (approved with "as long as it fits the current UI and works on mobile"), then one release per piece. Three subagent worktrees did the last three pieces in parallel (alert grouping, panel tabs, Settings as pages); I reviewed the diffs, merged (two append-only CSS conflicts, both blocks kept) and shipped as one release.
+- **Releases (all pushed, Dockhand deployed, live container version checked)**: v1.88.1 Scene Releases hides movies Radarr already has; v1.89.0/.1 Scheduled Scripts as a grouped, filterable list (fix: rows collapsed by default); v1.90.0 section navigation (sidebar, pill bar on phones, hash routes); v1.91.0 Overview summary strip + nav count badges; v1.92.0 Settings popup replaced by sidebar pages, Requests and Library panels tabbed, related alerts grouped (`lib/alertGroups.js`), and a fix for the server regex that strips the Origins panel (broken by v1.90.0's `data-section`); v1.92.1 Stream Origins panel retired from the admin page (server code and privacy toggle left in place).
+- **Media server (CT102)**: the movie-replacements and library-hevc cron files were moved to `/mnt/docker/scripts/archive/cron-disabled-20261209` (scripts and logs kept; move back to `/etc/cron.d` to restore).
+- **Validation**: `npm test` 476 of 476 at v1.92.1. Checked live in the browser at phone width: nav pills, Overview strip numbers, Requests tabs with counts, Scripts page. Subagents also ran headless-Chromium checks against stub data.
+- **Not verified**: desktop sidebar layout, the "+N related" alert chip with real grouped alerts, Library tabs and the other new Settings pages on the live site, other themes.
+- **Next steps / Handover**: owner to look at desktop and report visual issues; Library tabs have no count badges; year-recap "Back" links still go to `/admin`; owner to say whether movie-audit-review, movie-compliance and reality-defaults crons should go too; earlier open items (IPTorrents cookie, Maas #11-#13, Uptime Kuma monitor 22) still stand.
+
+---
+
 ### Session 2026-12-09 (later) — v1.85.0 to v1.88.0: indexer Test, import reasons, Comics tile, stuck requests, Audiobooks panel
 
 - **Goal**: build the four ideas from the 12-09 review, then tidy the new dashboard panels at the owner's word.
