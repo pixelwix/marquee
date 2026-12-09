@@ -206,6 +206,21 @@ test('names BookOrbit in the health card and allows only the configured safe-mod
   assert.match(refusal('post', origin + '/api/v1/libraries/25/books'), /blocked/);
 });
 
+test('leaves retired ReadMeABook out of the health card while BookOrbit is configured', async () => {
+  stubPages([card(1)]);
+  const saved = { url: process.env.RMAB_URL, token: process.env.RMAB_API_TOKEN };
+  process.env.RMAB_URL = 'http://rmab.invalid';
+  process.env.RMAB_API_TOKEN = 'test-token';
+  try {
+    assert.equal((await checkAudiobooks()).detail, 'BookOrbit library + Requests via BookOrbit');
+    assert.equal(axios.get.mock.calls.some(c => String(c.arguments[0]).startsWith('http://rmab.invalid')), false);
+  } finally {
+    for (const [k, v] of [['RMAB_URL', saved.url], ['RMAB_API_TOKEN', saved.token]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
+});
+
 test('reports a read-only request key while the BookOrbit library remains readable', async () => {
   stubPages([card(1)]);
   const response = { data: { page: 0, size: 1, total: 1, items: [card(1)] } };

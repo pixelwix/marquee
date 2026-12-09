@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.84.3.**
+committed and pushed when done. **Current version: v1.84.4.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -79,6 +79,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.84.1** — fix: match owned BookOrbit audiobooks by Audible ASIN
 - **v1.84.2** — fix: report BookOrbit audiobook edition mismatches
 - **v1.84.3** — fix: wait for login history writes to finish
+- **v1.84.4** — fix: retired ReadMeABook no longer shows in the audiobook health card
 
 ---
 
@@ -792,6 +793,10 @@ gets versioned as it ships, not reconstructed later.
 ## v1.84.3 - Login history write completion
 
 - [x] Awaiting a login history write now lets subsequent reads see the new sign-in.
+
+## v1.84.4 - Audiobook health card without ReadMeABook
+
+- [x] With BookOrbit configured, the audiobook health card no longer checks ReadMeABook (retired), so a stopped RMAB cannot turn it red.
 
 ## Ideas` section instead of before it. Restored the correct heading and file ordering
 - [x] The background recap-send job now has a startup-time reconciliation sweep (`recapSendLog.reconcileAbandoned()`, called once in `server.js` before any request can claim anything) — if a redeploy interrupts a batch mid-send, every recipient still marked `sending` from a dead process is immediately flipped to `failed` with a clear reason, instead of sitting silently until some unrelated later attempt happens to reclaim it (which, for a given month, might never happen)
