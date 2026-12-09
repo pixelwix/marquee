@@ -65,7 +65,6 @@
     <a href="#overview" data-nav="overview">Overview</a>
     <a href="#requests" data-nav="requests">Requests &amp; Issues</a>
     <a href="#library" data-nav="library">Library &amp; Downloads</a>
-    <a href="#origins" data-nav="origins">Stream Origins</a>
     <button type="button" id="admin-nav-settings" class="admin-nav-settings">System</button>
     <a href="#services" data-nav="services">Services &amp; Health</a>
     <a href="#status" data-nav="status">System Status</a>
@@ -128,21 +127,7 @@
       </div>
     </section>
 
-    <section class="card span4" id="panel-origins" data-section="origins">
-      <div class="card-label"><span class="chan">CH.11</span> Origins</div>
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Stream Origins</h4>
-        <div class="origins-range-toggle" role="group" aria-label="Time range">
-          <button type="button" class="origins-range-btn" data-range="30d">30D</button>
-          <button type="button" class="origins-range-btn" data-range="90d">90D</button>
-          <button type="button" class="origins-range-btn active" data-range="ytd">YTD</button>
-          <button type="button" class="origins-range-btn" data-range="all">ALL</button>
-        </div>
-      </div>
-      <div id="origins-body"><p class="empty-state">Loading…</p></div>
-    </section>
-
-    <section class="card span4" id="panel-stack" data-section="library">
+<section class="card span4" id="panel-stack" data-section="library">
       <div class="card-label"><span class="chan">CH.10</span> Stack</div>
       <div class="modal-tabs panel-tabs" role="tablist" aria-label="Library and downloads" data-tabs="library">
         <button type="button" role="tab" id="admin-tab-search" class="modal-tab pill-btn panel-tab active" aria-selected="true" aria-controls="admin-pane-search" data-tab="search"><span class="state-dot"></span><span class="tab-label">Search &amp; add</span><span class="tab-count" hidden></span></button>
@@ -666,7 +651,6 @@
   </div>
 </div>
 <script src="shared.js?v={{ASSET_VERSION}}"></script>
-<script src="originsWorldPath.js?v={{ASSET_VERSION}}"></script>
 <script src="adminTabs.js?v={{ASSET_VERSION}}"></script>
 <script src="admin.js?v={{ASSET_VERSION}}"></script>
 </body>

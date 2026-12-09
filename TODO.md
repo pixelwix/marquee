@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.92.0.**
+committed and pushed when done. **Current version: v1.92.1.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -86,6 +86,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.87.0** — stuck audiobook requests flagged for the admin
 - **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
 - **v1.88.0** — Audiobooks get their own dashboard panel; panel numbers follow what is showing
+- **v1.92.1** — admin: Stream Origins panel retired from the admin page
 - **v1.92.0** — admin redesign: Settings tabs are now sidebar pages, Requests and Library panels are tabbed, related alerts group under one row
 - **v1.91.0** — admin: Overview summary strip (needs attention, waiting on you, streams, scripts) and nav count badges
 - **v1.90.0** — admin: section navigation (sidebar on desktop, scrolling pills on phones) splits the long page into Overview, Requests, Library and Origins
@@ -833,6 +834,10 @@ gets versioned as it ships, not reconstructed later.
 ## v1.88.0 - Audiobooks panel
 
 - [x] The Books row moved out of Recently Added into its own "Audiobooks" panel (hidden when there are none; an audiobook outage still leaves Recently Added alone). Panels after Recently Added are numbered over whichever are showing, from CH.05.
+
+## v1.92.1 - Stream Origins retired
+
+- [x] The Stream Origins panel and its sidebar link are gone from the admin page (the map script no longer loads). Server code and the privacy toggle are left in place.
 
 ## v1.92.0 - Admin redesign: pages, tabs, grouped alerts
 
