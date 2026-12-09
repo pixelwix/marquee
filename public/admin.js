@@ -314,7 +314,9 @@ async function loadPendingBookRequests() {
       const editionLabel = r.editionMismatch ? r.editionMismatchText
         : { narrated: 'Standard', any: 'Either edition' }[r.edition];
       const edNote = editionLabel ? ` · ${editionLabel}` : '';
-      row.querySelector('.requester-text').textContent = `${r.requestedBy} · ${timeAgo(r.requestedAt)}${edNote}`;
+      const stuckNote = r.stuck ? ` · Stuck ${r.daysStuck}d, waiting for approval` : '';
+      row.querySelector('.requester-text').textContent = `${r.requestedBy} · ${timeAgo(r.requestedAt)}${edNote}${stuckNote}`;
+      row.classList.toggle('stuck', !!r.stuck);
     });
   } catch (e) {
     wrap.classList.add('hidden');
