@@ -1620,3 +1620,21 @@ body {
   .strip-tile:nth-child(2) { border-right: 0; }
   .strip-tile:nth-child(-n+2) { border-bottom: 1px solid var(--input-border); }
 }
+
+/* Related-alert grouping (admin Overview alerts, see lib/alertGroups.js). The lead
+   row's "+N related" chip sits on its meta line; related rows open beneath it,
+   indented with a thin rule so they read as belonging to the lead. */
+.alert-group-chip {
+  flex-shrink: 0; margin-left: 0.35rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+  border: 1px solid rgba(15,143,118,0.35); background: rgba(15,143,118,0.08);
+  font: 600 0.68rem var(--mono); color: var(--teal); cursor: pointer; white-space: nowrap;
+}
+.alert-group-chip:hover { background: rgba(15,143,118,0.14); }
+#alerts-body .pending-row.alert-related {
+  margin-left: 1.1rem; padding-left: 0.75rem; border-left: 2px solid rgba(20,25,35,0.12);
+}
+#alerts-body .pending-row.alert-related + .pending-row.alert-related { border-top-style: dashed; }
+#alerts-body .pending-requester { flex-wrap: wrap; row-gap: 0.25rem; }
+@media (max-width: 900px) {
+  #alerts-body .pending-row.alert-related { margin-left: 0.6rem; padding-left: 0.5rem; }
+}

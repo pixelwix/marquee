@@ -606,7 +606,7 @@ function createAlertRow(a) {
     <div class="app-icon"></div>
     <div class="result-info">
       <div class="result-title"><span class="alert-dot"></span><span class="alert-title-text"></span></div>
-      <div class="pending-requester"><span class="requester-text"></span></div>
+      <div class="pending-requester"><span class="requester-text"></span><button class="alert-group-chip hidden" type="button" aria-expanded="false"></button></div>
       <div class="import-hint hidden" style="font-weight:600"></div>
       <div class="issue-message hidden"></div>
       <div class="alert-file-list-block hidden">
@@ -664,8 +664,47 @@ function splitDetailAndFiles(detail) {
   };
 }
 
+// Related-alert grouping (see lib/alertGroups.js): GET /api/alerts tags alerts that
+// share a root cause with groupKey/groupLead/groupSize and lists each group's members
+// right after its lead. The lead row shows a "+N related" chip; members stay hidden
+// until it is clicked. Purely visual — every row keeps its own key, actions and
+// Dismiss. Expanded groups are remembered by groupKey so the 30s poll keeps them open.
+const expandedAlertGroups = new Set();
+
+function applyAlertGroup(row, a) {
+  const grouped = !!a.groupLead && a.groupSize > 1;
+  const isLead = grouped && a.groupLead === a.key;
+  const isMember = grouped && !isLead;
+  const open = grouped && expandedAlertGroups.has(a.groupKey);
+  row.dataset.groupKey = grouped ? a.groupKey : '';
+  row.dataset.groupLead = grouped ? a.groupLead : '';
+  row.classList.toggle('alert-related', isMember);
+  row.classList.toggle('hidden', isMember && !open);
+  const chip = row.querySelector('.alert-group-chip');
+  chip.classList.toggle('hidden', !isLead);
+  if (isLead) {
+    chip.textContent = open ? 'Hide related' : `+${a.groupSize - 1} related`;
+    chip.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+}
+
+// A lead row that leaves (Dismiss, or an autofix that resolves it) must not take
+// its still-open related rows with it: show them on their own until the next poll
+// picks a new lead.
+function releaseAlertGroup(row) {
+  const key = row.dataset.key;
+  if (!key || row.dataset.groupLead !== key) return;
+  document.querySelectorAll('#alerts-body .pending-row').forEach(r => {
+    if (r !== row && r.dataset.groupLead === key) {
+      r.classList.remove('alert-related', 'hidden');
+      r.dataset.groupLead = '';
+    }
+  });
+}
+
 function updateAlertRow(row, a) {
   row.dataset.key = a.key;
+  applyAlertGroup(row, a);
   const icon = appIconInfo(a.app);
   const iconEl = row.querySelector('.app-icon');
   iconEl.className = `app-icon ${icon.cls}`;
@@ -1028,6 +1067,22 @@ function renderFixSteps(fixEl, steps, { copyable, action = null }) {
 }
 
 document.getElementById('alerts-body').addEventListener('click', async e => {
+  const groupChip = e.target.closest('.alert-group-chip');
+  if (groupChip) {
+    const lead = groupChip.closest('.pending-row');
+    const gk = lead.dataset.groupKey;
+    if (!gk) return;
+    const open = !expandedAlertGroups.has(gk);
+    if (open) expandedAlertGroups.add(gk); else expandedAlertGroups.delete(gk);
+    let n = 0;
+    document.querySelectorAll('#alerts-body .pending-row').forEach(r => {
+      if (r !== lead && r.dataset.groupLead === lead.dataset.key) { r.classList.toggle('hidden', !open); n++; }
+    });
+    groupChip.textContent = open ? 'Hide related' : `+${n} related`;
+    groupChip.setAttribute('aria-expanded', open ? 'true' : 'false');
+    return;
+  }
+
   const copyBtn = e.target.closest('.copy-fix-btn');
   if (copyBtn) {
     const fixEl = copyBtn.closest('.fix-suggestion');
@@ -1092,6 +1147,7 @@ document.getElementById('alerts-body').addEventListener('click', async e => {
         label.textContent = 'Re-test sent ✓';
         setTimeout(() => { label.textContent = prevLabel; autofixBtn.disabled = false; }, 2500);
       } else {
+        releaseAlertGroup(row);
         row.remove();
         if (!document.getElementById('alerts-body').children.length) {
           document.getElementById('alerts-body').innerHTML = '<p class="empty-state">No open issues — stack is healthy.</p>';
@@ -1143,6 +1199,7 @@ document.getElementById('alerts-body').addEventListener('click', async e => {
   btn.disabled = true;
   try {
     await api(`/api/alerts/${encodeURIComponent(row.dataset.key)}/dismiss`, { method: 'POST' });
+    releaseAlertGroup(row);
     row.remove();
     if (!document.getElementById('alerts-body').children.length) {
       document.getElementById('alerts-body').innerHTML = '<p class="empty-state">No open issues — stack is healthy.</p>';

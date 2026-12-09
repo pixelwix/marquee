@@ -9,6 +9,7 @@ const downloadClientTest = require('../lib/downloadClientTest');
 const qbittorrent = require('../lib/qbittorrent');
 const arrForceImport = require('../lib/arrForceImport');
 const { classifyImportBlock } = require('../lib/importBlockReason');
+const { annotateAlertGroups } = require('../lib/alertGroups');
 const rateLimit = require('../lib/rateLimit');
 const router = express.Router();
 
@@ -98,7 +99,10 @@ router.post('/ingest', async (req, res) => {
 router.get('/', requireAuth, requireOwner, async (req, res) => {
   try {
     const rows = await alerts.listOpen();
-    res.json(rows.map(a => (a.source === 'import' ? { ...a, importHint: classifyImportBlock(a.detail) } : a)));
+    // annotateAlertGroups only adds groupKey/groupLead/groupSize and reorders so a
+    // group's members follow its lead — every open alert is still in the list, so
+    // counts read from this response stay exact.
+    res.json(annotateAlertGroups(rows.map(a => (a.source === 'import' ? { ...a, importHint: classifyImportBlock(a.detail) } : a))));
   } catch (err) {
     console.error('alerts read error', err.message);
     res.status(502).json({ error: 'Could not read alerts' });
