@@ -67,6 +67,14 @@
     <a href="#library" data-nav="library">Library &amp; Downloads</a>
     <a href="#origins" data-nav="origins">Stream Origins</a>
     <button type="button" id="admin-nav-settings" class="admin-nav-settings">Settings &amp; Scripts</button>
+    <a href="#services" data-nav="services">Services &amp; Health</a>
+    <a href="#status" data-nav="status">System Status</a>
+    <a href="#people" data-nav="people">Sign-ins &amp; Invites</a>
+    <a href="#notice" data-nav="notice">Notice Board</a>
+    <a href="#newsletter" data-nav="newsletter">Newsletter</a>
+    <a href="#scripts" data-nav="scripts">Scheduled Scripts</a>
+    <a href="#audit" data-nav="audit">Audit Log</a>
+    <a href="#privacy" data-nav="privacy">Privacy &amp; Visibility</a>
   </nav>
   <div class="admin-main">
   <!-- BENTO GRID -->
@@ -154,6 +162,233 @@
       </div>
       <p class="panel-note">Kometa collections (<code>franchises.yml</code>) missing one or more movies, cross-checked live against Radarr.</p>
       <div id="collection-gaps-body"><p class="empty-state">Loading…</p></div>
+    </section>
+
+    <!-- SETTINGS PAGES: each former Settings-modal tab is now a page of its own
+         (#services, #status, #people, ...). The panes keep their settings-*-tab ids;
+         adminSections in admin.js toggles their .hidden class with the page so the
+         lazy loaders and the scripts pollers work as they did in the modal. -->
+    <section class="card span4 admin-page" id="panel-services" data-section="services">
+      <div class="card-label"><span class="chan">CH.14</span> Services &amp; Health</div>
+      <div id="settings-services-tab" class="settings-body hidden">
+        <div class="settings-section-row">
+          <h4 class="admin-subhead">Integrated Service Health &amp; Latency</h4>
+          <button id="run-health-check-btn" class="pill-btn"><span class="state-dot"></span>Run Health Check</button>
+        </div>
+        <div id="service-grid" class="service-grid"><p class="empty-state">Loading…</p></div>
+
+        <div class="settings-section-row settings-section-row-spaced">
+          <h4 class="admin-subhead">Server &amp; Deployment Configuration</h4>
+          <button id="edit-deployment-btn" class="pill-btn"><span class="state-dot"></span>Edit Deployment Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-status" data-section="status">
+      <div class="card-label"><span class="chan">CH.15</span> System Status</div>
+      <div id="settings-status-tab" class="settings-body hidden">
+        <div id="owner-body"><p class="empty-state">Loading…</p></div>
+
+        <div class="settings-section-row settings-section-row-spaced">
+          <h4 class="admin-subhead">Database Backups</h4>
+          <button id="run-db-backup-btn" class="pill-btn"><span class="state-dot"></span>Run Backup Now</button>
+        </div>
+        <p class="settings-field-block-desc">Every database gets an integrity check before it's backed up — a database that fails the check is skipped and flagged, not copied. Runs automatically once a day; backups older than 14 days are pruned.</p>
+        <p id="db-backup-status" class="settings-status hidden"></p>
+        <div id="db-backup-body"><p class="empty-state">Loading…</p></div>
+
+        <div class="settings-section-row settings-section-row-spaced">
+          <h4 class="admin-subhead">Image Cache</h4>
+          <button id="flush-media-cache-btn" class="pill-btn"><span class="state-dot"></span>Flush Cache</button>
+        </div>
+        <p id="media-cache-summary" class="settings-field-block-desc">Loading…</p>
+        <p id="media-cache-status" class="settings-status hidden"></p>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-signins" data-section="people">
+      <div class="card-label"><span class="chan">CH.16</span> Recent Sign-ins</div>
+      <div id="settings-signins-tab" class="settings-body hidden">
+        <div id="admin-logins-body"><p class="empty-state">Loading…</p></div>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-invite" data-section="people">
+      <div class="card-label"><span class="chan">CH.17</span> Invite to Plex</div>
+      <div id="settings-invite-tab" class="settings-body hidden">
+        <div class="settings-section-row">
+          <h4 class="admin-subhead">Invite Someone</h4>
+          <button id="invite-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
+        </div>
+        <p class="settings-field-block-desc">Grants Plex access to exactly the libraries checked below, and sends a welcome email alongside Plex's own invite notification. "Send Test Email" previews the welcome email without granting any access.</p>
+        <p id="invite-test-email-status" class="settings-status hidden"></p>
+
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Email address</label>
+          <input id="invite-email-input" class="settings-input-full" type="email" placeholder="friend@example.com" autocomplete="off">
+        </div>
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Library access</label>
+          <div id="invite-libraries-body"><p class="empty-state">Loading…</p></div>
+        </div>
+        <div class="settings-edit-actions">
+          <button id="invite-send-btn" class="btn-primary" disabled>Send Invite</button>
+        </div>
+        <p id="invite-send-status" class="settings-status hidden"></p>
+
+        <h4 class="admin-subhead">Current Shares</h4>
+        <p class="settings-field-block-desc">Everyone who currently has access, and to which libraries. Editing changes access immediately.</p>
+        <div id="invite-shares-body"><p class="empty-state">Loading…</p></div>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-notice" data-section="notice">
+      <div class="card-label"><span class="chan">CH.18</span> Notice Board</div>
+      <div id="settings-notice-tab" class="settings-body hidden">
+        <p id="notice-status-text" class="discover-label"></p>
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Message</label>
+          <div class="notice-preset-row">
+            <button type="button" class="pill-btn" data-preset="hardware">Hardware Issue</button>
+            <button type="button" class="pill-btn" data-preset="network">Network Issue</button>
+            <button type="button" class="pill-btn" data-preset="software">Software Issue</button>
+          </div>
+          <div class="notice-preset-row notice-preset-row-fun">
+            <button type="button" class="pill-btn" data-preset="touchGrass">Touch Grass</button>
+            <button type="button" class="pill-btn" data-preset="watchedEverything">Watched Everything</button>
+            <button type="button" class="pill-btn" data-preset="skynetWisdom">Skynet Wisdom</button>
+          </div>
+          <textarea id="notice-message-input" class="settings-input-full" rows="3" maxlength="500"
+            placeholder="e.g. Server will be down Monday night for routine maintenance."></textarea>
+        </div>
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Starts showing</label>
+          <input id="notice-starts-input" class="settings-input-full" type="datetime-local">
+          <p class="settings-field-block-desc">Leave blank to show as soon as you post it.</p>
+        </div>
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Stops showing</label>
+          <input id="notice-ends-input" class="settings-input-full" type="datetime-local">
+          <p class="settings-field-block-desc">Leave blank to show until you clear it.</p>
+        </div>
+        <div class="settings-edit-actions">
+          <button id="notice-clear-btn" class="pill-btn hidden">Clear Notice</button>
+          <button id="notice-save-btn" class="btn-primary">Post Notice</button>
+        </div>
+        <p id="notice-save-status" class="settings-status hidden"></p>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-newsletter" data-section="newsletter">
+      <div class="card-label"><span class="chan">CH.19</span> Newsletter</div>
+      <div id="settings-newsletter-tab" class="settings-body hidden">
+        <p><a class="pill-btn" href="/year-recap.html?settings">Annual recap settings</a></p>
+        <div class="settings-section-row">
+          <h4 class="admin-subhead">Configuration</h4>
+          <button id="newsletter-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
+        </div>
+        <p class="settings-field-block-desc">Confirms the whole pipeline — SMTP credentials, Tautulli's notifier, network path — not just that config values are set. Sends to your own email on file unless you enter one below.</p>
+        <input id="newsletter-test-email-to" class="settings-input-full" type="email" placeholder="Leave blank to use your own email on file" autocomplete="off">
+        <p id="newsletter-test-email-status" class="settings-status hidden"></p>
+
+        <div class="settings-section-row settings-section-row-spaced">
+          <h4 class="admin-subhead" id="newsletter-period-label">Monthly Recap</h4>
+          <button id="newsletter-select-all-btn" class="pill-btn">Select All</button>
+        </div>
+        <p class="settings-field-block-desc">Only people with real activity this month are listed. Nothing sends automatically — pick who gets it below.</p>
+        <label class="newsletter-resend-toggle">
+          <input id="newsletter-allow-resend" type="checkbox">
+          Allow explicit resends to people already sent this month
+        </label>
+        <div id="newsletter-candidates-body"><p class="empty-state">Loading…</p></div>
+        <div class="settings-edit-actions">
+          <button id="newsletter-send-btn" class="btn-primary" disabled>Send Recap</button>
+        </div>
+        <p id="newsletter-send-status" class="settings-status hidden"></p>
+        <h4 class="admin-subhead">Recent Send History</h4>
+        <div id="newsletter-history-body"><p class="empty-state">Loading…</p></div>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-scripts" data-section="scripts">
+      <div class="card-label"><span class="chan">CH.20</span> Scheduled Scripts</div>
+      <div id="settings-scripts-tab" class="settings-body hidden">
+        <div class="settings-section-row">
+          <h4 class="admin-subhead">Scheduled Scripts &middot; arr-stack</h4>
+          <button id="refresh-scripts-btn" class="pill-btn"><span class="state-dot"></span>Refresh</button>
+        </div>
+        <p class="settings-field-block-desc">Every scheduled job in <code>/mnt/docker/scripts</code>: when it last ran, when it runs next, and what it does. Edit changes the schedule or description; Run now starts it immediately, the same way cron would. Schedule changes are backed up first and every action is recorded in the Audit Log.</p>
+        <div id="scripts-filters" class="script-filters" role="group" aria-label="Filter scripts"></div>
+        <div id="scripts-grid" class="scripts-list"><p class="empty-state">Loading…</p></div>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-audit" data-section="audit">
+      <div class="card-label"><span class="chan">CH.21</span> Audit Log</div>
+      <div id="settings-audit-tab" class="settings-body hidden">
+        <div class="settings-section-row">
+          <h4 class="admin-subhead">Security &amp; Owner Actions</h4>
+          <button id="refresh-audit-btn" class="pill-btn">Refresh</button>
+        </div>
+        <p class="settings-field-block-desc">Successful sign-ins, denied access, opt-outs, and owner changes. Network addresses are masked and request bodies are never stored.</p>
+        <div id="audit-log-body"><p class="empty-state">Loading…</p></div>
+      </div>
+    </section>
+
+    <section class="card span4 admin-page" id="panel-privacy" data-section="privacy">
+      <div class="card-label"><span class="chan">CH.22</span> Privacy &amp; Visibility</div>
+      <div id="settings-privacy-tab" class="settings-body hidden">
+        <p class="settings-field-block-desc">Controls what non-owner family members see in Now Playing and Top of the Month. You always see everything in full, and everyone always sees their own stream in full — this only affects what they see of <em>each other</em>. Saving restarts the container to apply.</p>
+        <div class="notice-preset-row">
+          <button type="button" class="pill-btn" id="privacy-preset-strict">🛡️ Strict</button>
+          <button type="button" class="pill-btn" id="privacy-preset-family">🏠 Family</button>
+          <button type="button" class="pill-btn" id="privacy-preset-open">🔓 Full Open</button>
+          <label class="newsletter-resend-toggle privacy-origins-toggle-label">
+            <input id="privacy-origins-input" type="checkbox">
+            🌍 Show Stream Origins map
+          </label>
+        </div>
+
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Who's watching</label>
+          <select id="privacy-identity-input" class="settings-input-full">
+            <option value="full">Full name</option>
+            <option value="mask_usernames">Masked (J***e)</option>
+            <option value="generic_labels">"Family Member"</option>
+            <option value="hide_identity">Hidden entirely</option>
+          </select>
+        </div>
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">What they're watching</label>
+          <select id="privacy-media-input" class="settings-input-full">
+            <option value="full_details">Full title</option>
+            <option value="show_name_only">Series name only (no episode)</option>
+            <option value="category_only">Category only ("Watching a Movie")</option>
+            <option value="blur_artwork">Full title, poster blurred</option>
+          </select>
+        </div>
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Device &amp; stream detail</label>
+          <select id="privacy-technical-input" class="settings-input-full">
+            <option value="full_technical">Full detail (player, codecs, bitrate)</option>
+            <option value="hide_device_info">Hide player/app/device only</option>
+            <option value="hide_all_technical">Hide all technical detail</option>
+          </select>
+        </div>
+        <div class="settings-field-block">
+          <label class="settings-field-block-label">Top of the Month leaderboard</label>
+          <select id="privacy-stats-input" class="settings-input-full">
+            <option value="full_leaderboard">Full names &amp; avatars</option>
+            <option value="anonymous_leaderboard">Anonymous ("User #1")</option>
+            <option value="disable_leaderboard">Hidden from non-owners</option>
+          </select>
+        </div>
+
+        <div class="settings-edit-actions">
+          <button id="privacy-save-btn" class="btn-primary">Save Privacy Settings</button>
+        </div>
+        <p id="privacy-save-status" class="settings-status hidden"></p>
+      </div>
     </section>
 
   </div>
@@ -269,224 +504,6 @@
           </button>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- SETTINGS MODAL: service health grid -->
-<div id="settings-modal" class="modal hidden">
-  <div class="modal-card settings-card">
-    <div class="modal-head">
-      <h3>Settings</h3>
-      <button id="close-settings-btn" class="pill-btn pill-btn-icon">&#10005;</button>
-    </div>
-
-    <div class="modal-tabs">
-      <button id="tab-settings-services-btn" class="modal-tab pill-btn active"><span class="state-dot"></span>Services</button>
-      <button id="tab-settings-status-btn" class="modal-tab pill-btn"><span class="state-dot"></span>System Status</button>
-      <button id="tab-settings-signins-btn" class="modal-tab pill-btn"><span class="state-dot"></span>Recent Sign-ins</button>
-      <button id="tab-settings-notice-btn" class="modal-tab pill-btn"><span class="state-dot"></span>Notice Board</button>
-      <button id="tab-settings-newsletter-btn" class="modal-tab pill-btn"><span class="state-dot"></span>Newsletter</button>
-      <button id="tab-settings-invite-btn" class="modal-tab pill-btn"><span class="state-dot"></span>Invite to Plex</button>
-      <button id="tab-settings-scripts-btn" class="modal-tab pill-btn"><span class="state-dot"></span>Scheduled Scripts</button>
-      <button id="tab-settings-audit-btn" class="modal-tab pill-btn"><span class="state-dot"></span>Audit Log</button>
-      <button id="tab-settings-privacy-btn" class="modal-tab pill-btn"><span class="state-dot"></span>Privacy &amp; Visibility</button>
-    </div>
-
-    <div id="settings-services-tab" class="settings-body">
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Integrated Service Health &amp; Latency</h4>
-        <button id="run-health-check-btn" class="pill-btn"><span class="state-dot"></span>Run Health Check</button>
-      </div>
-      <div id="service-grid" class="service-grid"><p class="empty-state">Loading…</p></div>
-
-      <div class="settings-section-row settings-section-row-spaced">
-        <h4 class="admin-subhead">Server &amp; Deployment Configuration</h4>
-        <button id="edit-deployment-btn" class="pill-btn"><span class="state-dot"></span>Edit Deployment Settings</button>
-      </div>
-    </div>
-
-    <div id="settings-status-tab" class="settings-body hidden">
-      <div id="owner-body"><p class="empty-state">Loading…</p></div>
-
-      <div class="settings-section-row settings-section-row-spaced">
-        <h4 class="admin-subhead">Database Backups</h4>
-        <button id="run-db-backup-btn" class="pill-btn"><span class="state-dot"></span>Run Backup Now</button>
-      </div>
-      <p class="settings-field-block-desc">Every database gets an integrity check before it's backed up — a database that fails the check is skipped and flagged, not copied. Runs automatically once a day; backups older than 14 days are pruned.</p>
-      <p id="db-backup-status" class="settings-status hidden"></p>
-      <div id="db-backup-body"><p class="empty-state">Loading…</p></div>
-
-      <div class="settings-section-row settings-section-row-spaced">
-        <h4 class="admin-subhead">Image Cache</h4>
-        <button id="flush-media-cache-btn" class="pill-btn"><span class="state-dot"></span>Flush Cache</button>
-      </div>
-      <p id="media-cache-summary" class="settings-field-block-desc">Loading…</p>
-      <p id="media-cache-status" class="settings-status hidden"></p>
-    </div>
-
-    <div id="settings-signins-tab" class="settings-body hidden">
-      <div id="admin-logins-body"><p class="empty-state">Loading…</p></div>
-    </div>
-
-    <div id="settings-notice-tab" class="settings-body hidden">
-      <p id="notice-status-text" class="discover-label"></p>
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Message</label>
-        <div class="notice-preset-row">
-          <button type="button" class="pill-btn" data-preset="hardware">Hardware Issue</button>
-          <button type="button" class="pill-btn" data-preset="network">Network Issue</button>
-          <button type="button" class="pill-btn" data-preset="software">Software Issue</button>
-        </div>
-        <div class="notice-preset-row notice-preset-row-fun">
-          <button type="button" class="pill-btn" data-preset="touchGrass">Touch Grass</button>
-          <button type="button" class="pill-btn" data-preset="watchedEverything">Watched Everything</button>
-          <button type="button" class="pill-btn" data-preset="skynetWisdom">Skynet Wisdom</button>
-        </div>
-        <textarea id="notice-message-input" class="settings-input-full" rows="3" maxlength="500"
-          placeholder="e.g. Server will be down Monday night for routine maintenance."></textarea>
-      </div>
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Starts showing</label>
-        <input id="notice-starts-input" class="settings-input-full" type="datetime-local">
-        <p class="settings-field-block-desc">Leave blank to show as soon as you post it.</p>
-      </div>
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Stops showing</label>
-        <input id="notice-ends-input" class="settings-input-full" type="datetime-local">
-        <p class="settings-field-block-desc">Leave blank to show until you clear it.</p>
-      </div>
-      <div class="settings-edit-actions">
-        <button id="notice-clear-btn" class="pill-btn hidden">Clear Notice</button>
-        <button id="notice-save-btn" class="btn-primary">Post Notice</button>
-      </div>
-      <p id="notice-save-status" class="settings-status hidden"></p>
-    </div>
-
-    <div id="settings-newsletter-tab" class="settings-body hidden">
-      <p><a class="pill-btn" href="/year-recap.html?settings">Annual recap settings</a></p>
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Configuration</h4>
-        <button id="newsletter-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
-      </div>
-      <p class="settings-field-block-desc">Confirms the whole pipeline — SMTP credentials, Tautulli's notifier, network path — not just that config values are set. Sends to your own email on file unless you enter one below.</p>
-      <input id="newsletter-test-email-to" class="settings-input-full" type="email" placeholder="Leave blank to use your own email on file" autocomplete="off">
-      <p id="newsletter-test-email-status" class="settings-status hidden"></p>
-
-      <div class="settings-section-row settings-section-row-spaced">
-        <h4 class="admin-subhead" id="newsletter-period-label">Monthly Recap</h4>
-        <button id="newsletter-select-all-btn" class="pill-btn">Select All</button>
-      </div>
-      <p class="settings-field-block-desc">Only people with real activity this month are listed. Nothing sends automatically — pick who gets it below.</p>
-      <label class="newsletter-resend-toggle">
-        <input id="newsletter-allow-resend" type="checkbox">
-        Allow explicit resends to people already sent this month
-      </label>
-      <div id="newsletter-candidates-body"><p class="empty-state">Loading…</p></div>
-      <div class="settings-edit-actions">
-        <button id="newsletter-send-btn" class="btn-primary" disabled>Send Recap</button>
-      </div>
-      <p id="newsletter-send-status" class="settings-status hidden"></p>
-      <h4 class="admin-subhead">Recent Send History</h4>
-      <div id="newsletter-history-body"><p class="empty-state">Loading…</p></div>
-    </div>
-
-    <div id="settings-invite-tab" class="settings-body hidden">
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Invite Someone</h4>
-        <button id="invite-test-email-btn" class="pill-btn"><span class="state-dot"></span>Send Test Email</button>
-      </div>
-      <p class="settings-field-block-desc">Grants Plex access to exactly the libraries checked below, and sends a welcome email alongside Plex's own invite notification. "Send Test Email" previews the welcome email without granting any access.</p>
-      <p id="invite-test-email-status" class="settings-status hidden"></p>
-
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Email address</label>
-        <input id="invite-email-input" class="settings-input-full" type="email" placeholder="friend@example.com" autocomplete="off">
-      </div>
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Library access</label>
-        <div id="invite-libraries-body"><p class="empty-state">Loading…</p></div>
-      </div>
-      <div class="settings-edit-actions">
-        <button id="invite-send-btn" class="btn-primary" disabled>Send Invite</button>
-      </div>
-      <p id="invite-send-status" class="settings-status hidden"></p>
-
-      <h4 class="admin-subhead">Current Shares</h4>
-      <p class="settings-field-block-desc">Everyone who currently has access, and to which libraries. Editing changes access immediately.</p>
-      <div id="invite-shares-body"><p class="empty-state">Loading…</p></div>
-    </div>
-
-    <div id="settings-scripts-tab" class="settings-body hidden">
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Scheduled Scripts &middot; arr-stack</h4>
-        <button id="refresh-scripts-btn" class="pill-btn"><span class="state-dot"></span>Refresh</button>
-      </div>
-      <p class="settings-field-block-desc">Every scheduled job in <code>/mnt/docker/scripts</code>: when it last ran, when it runs next, and what it does. Edit changes the schedule or description; Run now starts it immediately, the same way cron would. Schedule changes are backed up first and every action is recorded in the Audit Log.</p>
-      <div id="scripts-filters" class="script-filters" role="group" aria-label="Filter scripts"></div>
-      <div id="scripts-grid" class="scripts-list"><p class="empty-state">Loading…</p></div>
-    </div>
-
-    <div id="settings-audit-tab" class="settings-body hidden">
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Security &amp; Owner Actions</h4>
-        <button id="refresh-audit-btn" class="pill-btn">Refresh</button>
-      </div>
-      <p class="settings-field-block-desc">Successful sign-ins, denied access, opt-outs, and owner changes. Network addresses are masked and request bodies are never stored.</p>
-      <div id="audit-log-body"><p class="empty-state">Loading…</p></div>
-    </div>
-
-    <div id="settings-privacy-tab" class="settings-body hidden">
-      <p class="settings-field-block-desc">Controls what non-owner family members see in Now Playing and Top of the Month. You always see everything in full, and everyone always sees their own stream in full — this only affects what they see of <em>each other</em>. Saving restarts the container to apply.</p>
-      <div class="notice-preset-row">
-        <button type="button" class="pill-btn" id="privacy-preset-strict">🛡️ Strict</button>
-        <button type="button" class="pill-btn" id="privacy-preset-family">🏠 Family</button>
-        <button type="button" class="pill-btn" id="privacy-preset-open">🔓 Full Open</button>
-        <label class="newsletter-resend-toggle privacy-origins-toggle-label">
-          <input id="privacy-origins-input" type="checkbox">
-          🌍 Show Stream Origins map
-        </label>
-      </div>
-
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Who's watching</label>
-        <select id="privacy-identity-input" class="settings-input-full">
-          <option value="full">Full name</option>
-          <option value="mask_usernames">Masked (J***e)</option>
-          <option value="generic_labels">"Family Member"</option>
-          <option value="hide_identity">Hidden entirely</option>
-        </select>
-      </div>
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">What they're watching</label>
-        <select id="privacy-media-input" class="settings-input-full">
-          <option value="full_details">Full title</option>
-          <option value="show_name_only">Series name only (no episode)</option>
-          <option value="category_only">Category only ("Watching a Movie")</option>
-          <option value="blur_artwork">Full title, poster blurred</option>
-        </select>
-      </div>
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Device &amp; stream detail</label>
-        <select id="privacy-technical-input" class="settings-input-full">
-          <option value="full_technical">Full detail (player, codecs, bitrate)</option>
-          <option value="hide_device_info">Hide player/app/device only</option>
-          <option value="hide_all_technical">Hide all technical detail</option>
-        </select>
-      </div>
-      <div class="settings-field-block">
-        <label class="settings-field-block-label">Top of the Month leaderboard</label>
-        <select id="privacy-stats-input" class="settings-input-full">
-          <option value="full_leaderboard">Full names &amp; avatars</option>
-          <option value="anonymous_leaderboard">Anonymous ("User #1")</option>
-          <option value="disable_leaderboard">Hidden from non-owners</option>
-        </select>
-      </div>
-
-      <div class="settings-edit-actions">
-        <button id="privacy-save-btn" class="btn-primary">Save Privacy Settings</button>
-      </div>
-      <p id="privacy-save-status" class="settings-status hidden"></p>
     </div>
   </div>
 </div>
