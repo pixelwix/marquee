@@ -49,3 +49,7 @@ test('testIndexer returns null for an unknown id', async () => {
   setEnv();
   assert.equal(await testIndexer(1, { get: async () => ({ data: [] }) }), null);
 });
+
+test('the Prowlarr route file loads (all of its requires resolve)', () => {
+  assert.doesNotThrow(() => require('../routes/prowlarr'));
+});
