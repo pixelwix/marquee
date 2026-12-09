@@ -1,1 +1,76 @@
-/* Admin system page styles (v1.94.0). Owned by one workstream; use theme tokens from style.css. */
+/* Admin system pages (v1.94.0): Services & Health, System Status, Scheduled Scripts, Audit Log.
+   Same language as the Overview: status colour on the left edge, LEDs, mono chips and micro-labels.
+   Theme tokens from style.css only. Markup comes from public/admin-system.js. */
+
+/* ---- Shared ---- */
+#panel-services .ov-led, #panel-status .ov-led { flex: none; }
+#panel-services .ov-led.off, #panel-status .ov-led.off { background: var(--muted); }
+.sys-k { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.45rem; }
+.sys-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+/* ---- Services & Health ---- */
+#service-grid .service-card { display: flex; flex-direction: column; padding-left: 1rem; box-shadow: inset 3px 0 0 var(--muted); }
+#service-grid .service-card[data-status="online"] { box-shadow: inset 3px 0 0 var(--teal); }
+#service-grid .service-card[data-status="error"] { box-shadow: inset 3px 0 0 var(--danger); }
+#service-grid .service-card-head { justify-content: flex-start; align-items: center; }
+#service-grid .service-card-name { flex: 1; }
+#service-grid .service-badge { border: 0; background: var(--input-bg); font: 500 0.66rem var(--mono); padding: 0.1rem 0.5rem; border-radius: 99px; }
+#service-grid .service-card-meta { flex-wrap: wrap; gap: 0.35rem; min-height: 1.35rem; }
+#service-grid .ov-chip { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#service-grid .service-update-badge { display: inline-block; margin: 0; border: 0; padding: 0.1rem 0.55rem; font-weight: 500; background: var(--input-bg); }
+#service-grid .service-card-foot { margin-top: auto; padding-top: 0.6rem; }
+#service-grid .service-card[data-status="error"] .service-card-status-text { color: var(--danger); }
+
+/* ---- System Status ---- */
+#owner-body .sys-block + .sys-block { margin-top: 1.1rem; }
+#owner-body .ups-status { max-width: 460px; margin: 0; padding: 0.15rem 0 0.2rem 0.85rem; border: 0; box-shadow: inset 3px 0 0 var(--muted); }
+#owner-body .ups-status[data-state="ok"] { box-shadow: inset 3px 0 0 var(--teal); }
+#owner-body .ups-status[data-state="warn"] { box-shadow: inset 3px 0 0 var(--amber); }
+#owner-body .ups-status[data-state="bad"] { box-shadow: inset 3px 0 0 var(--danger); }
+#owner-body .ups-status .ov-row { padding: 0.2rem 0 0.4rem; border-bottom: 0; }
+#owner-body .ups-status .bar { margin-top: 0.55rem; }
+#owner-body .ups-status[data-state="ok"] .bar-fill { background: var(--teal); }
+#owner-body .ups-status[data-state="bad"] .bar-fill { background: var(--danger); }
+#owner-body .monitor-pill { gap: 0.45rem; padding: 0.25rem 0.65rem; border-radius: 99px; background: var(--input-bg); border: 1px solid var(--input-border); font: 500 0.72rem var(--mono); }
+#owner-body .monitor-pill .ov-led { width: 7px; height: 7px; }
+#owner-body .monitor-pill[data-state="bad"] { color: var(--danger); }
+#owner-body .sys-pill-note { color: var(--muted); }
+#owner-body .monitor-pill[data-state="bad"] .sys-pill-note { color: inherit; }
+/* Database backups: the same LED + edge on each run (red when a database failed its check) */
+#db-backup-body .audit-row { padding: 0.55rem 0 0.55rem 0.85rem; border-bottom: 1px solid var(--input-border); box-shadow: inset 3px 0 0 var(--teal); }
+#db-backup-body .audit-row:last-child { border-bottom: 0; }
+#db-backup-body .audit-row:has(.state-dot.danger) { box-shadow: inset 3px 0 0 var(--danger); }
+#db-backup-body .audit-row .state-dot { width: 9px; height: 9px; margin-top: 4px; }
+
+/* ---- Scheduled Scripts: the status badge is now the row's left edge ---- */
+/* A positioned stripe rather than an inset shadow, so the row's hover background can't cover it. */
+#scripts-grid .script-item { position: relative; }
+#scripts-grid .script-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--muted); pointer-events: none; }
+#scripts-grid .script-item[data-state="ok"]::before, #scripts-grid .script-item[data-state="run"]::before { background: var(--teal); }
+#scripts-grid .script-item[data-state="bad"]::before { background: var(--danger); }
+#scripts-grid .script-row .service-badge { border: 0; background: var(--input-bg); font: 500 0.66rem var(--mono); padding: 0.1rem 0.55rem; border-radius: 99px; justify-self: end; }
+/* An OK row says so with its edge alone; the badge stays in place for screen readers. */
+#scripts-grid .script-item[data-state="ok"] .script-row .service-badge { clip-path: inset(50%); }
+@media (min-width: 701px) {
+  /* Fixed status and button columns so every row's schedule and times line up. */
+  #scripts-grid .script-row { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 1fr) 5.8rem 6.8rem; }
+  #scripts-grid .script-row .pill-btn { justify-self: end; }
+}
+
+/* ---- Audit Log ---- */
+#audit-filters:empty { display: none; }
+#audit-log-body .sys-audit-row {
+  display: grid; grid-template-columns: 4.6rem minmax(0, 9rem) 6.4rem minmax(0, 1fr);
+  grid-template-areas: "time actor chip detail"; gap: 0.75rem; align-items: center;
+  padding: 0.5rem 0.4rem 0.5rem 0.85rem; border-bottom: 1px solid var(--input-border);
+}
+#audit-log-body .sys-audit-row:last-child { border-bottom: 0; }
+#audit-log-body .sys-audit-row[data-tone="bad"] { box-shadow: inset 3px 0 0 var(--danger); }
+.sys-audit-time { grid-area: time; font: 500 0.7rem var(--mono); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sys-audit-actor { grid-area: actor; font-weight: 600; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sys-audit-chip { grid-area: chip; justify-self: start; white-space: nowrap; }
+.sys-audit-detail { grid-area: detail; font: 0.72rem var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+@media (max-width: 600px) {
+  #audit-log-body .sys-audit-row { grid-template-columns: 4.9rem minmax(0, 1fr) auto; grid-template-areas: "chip actor time" "detail detail detail"; row-gap: 0.25rem; }
+  .sys-audit-detail { white-space: normal; overflow-wrap: anywhere; }
+}

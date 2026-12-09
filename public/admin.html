@@ -198,6 +198,9 @@
          (#services, #status, #people, ...). The panes keep their settings-*-tab ids;
          adminSections in admin.js toggles their .hidden class with the page so the
          lazy loaders and the scripts pollers work as they did in the modal. -->
+    <section class="page-head" id="services-head" data-section="services">
+      <div><h2>Services &amp; Health</h2><p id="services-head-sub">Checking services&hellip;</p></div>
+    </section>
     <section class="card span4 admin-page" id="panel-services" data-section="services">
       <div class="card-label"><span class="chan">CH.14</span> Services &amp; Health</div>
       <div id="settings-services-tab" class="settings-body hidden">
@@ -214,6 +217,9 @@
       </div>
     </section>
 
+    <section class="page-head" id="status-head" data-section="status">
+      <div><h2>System Status</h2><p id="status-head-sub">Loading&hellip;</p></div>
+    </section>
     <section class="card span4 admin-page" id="panel-status" data-section="status">
       <div class="card-label"><span class="chan">CH.15</span> System Status</div>
       <div id="settings-status-tab" class="settings-body hidden">
@@ -340,6 +346,9 @@
       </div>
     </section>
 
+    <section class="page-head" id="scripts-head" data-section="scripts">
+      <div><h2>Scheduled Scripts</h2><p id="scripts-head-sub">Loading&hellip;</p></div>
+    </section>
     <section class="card span4 admin-page" id="panel-scripts" data-section="scripts">
       <div class="card-label"><span class="chan">CH.20</span> Scheduled Scripts</div>
       <div id="settings-scripts-tab" class="settings-body hidden">
@@ -353,6 +362,9 @@
       </div>
     </section>
 
+    <section class="page-head" id="audit-head" data-section="audit">
+      <div><h2>Audit Log</h2><p id="audit-head-sub">Loading&hellip;</p></div>
+    </section>
     <section class="card span4 admin-page" id="panel-audit" data-section="audit">
       <div class="card-label"><span class="chan">CH.21</span> Audit Log</div>
       <div id="settings-audit-tab" class="settings-body hidden">
@@ -361,6 +373,7 @@
           <button id="refresh-audit-btn" class="pill-btn">Refresh</button>
         </div>
         <p class="settings-field-block-desc">Successful sign-ins, denied access, opt-outs, and owner changes. Network addresses are masked and request bodies are never stored.</p>
+        <div id="audit-filters" class="script-filters" role="group" aria-label="Filter audit events"></div>
         <div id="audit-log-body"><p class="empty-state">Loading…</p></div>
       </div>
     </section>
