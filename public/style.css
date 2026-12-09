@@ -1586,3 +1586,4 @@ body {
   .script-row .service-badge { grid-column: 2; grid-row: 2; }
   .script-row .pill-btn { grid-column: 2; grid-row: 3; }
 }
+.script-detail[hidden] { display: none; }
