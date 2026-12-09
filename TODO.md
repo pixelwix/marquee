@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.87.1.**
+committed and pushed when done. **Current version: v1.88.0.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -85,6 +85,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.86.0** — New in Comics tile (BookOrbit comics library)
 - **v1.87.0** — stuck audiobook requests flagged for the admin
 - **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
+- **v1.88.0** — Audiobooks get their own dashboard panel; panel numbers follow what is showing
 
 ---
 
@@ -822,6 +823,11 @@ gets versioned as it ships, not reconstructed later.
 ## v1.87.1 - New in Comics layout
 
 - [x] Comics tiles are one fixed portrait size (a long title no longer widens a card), the duplicate title link under each tile is gone, and the panels after Comics are numbered 05-07, or 06-08 when Comics shows.
+
+## v1.88.0 - Audiobooks panel
+
+- [x] The Books row moved out of Recently Added into its own "Audiobooks" panel (hidden when there are none; an audiobook outage still leaves Recently Added alone). Panels after Recently Added are numbered over whichever are showing, from CH.05.
+
 
 
 ## Ideas` section instead of before it. Restored the correct heading and file ordering

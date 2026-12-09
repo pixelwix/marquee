@@ -95,6 +95,7 @@ function showDashboard(owner) {
   loadRecentlyWatched();
   loadTopOfMonth();
   loadRecentlyAdded();
+  loadAudiobooks();
   loadComics();
   loadYearRecapBanner();
   loadAiringToday();
@@ -120,6 +121,7 @@ function refreshDashboard() {
     loadRecentlyWatched(),
     loadTopOfMonth(),
     loadRecentlyAdded(),
+    loadAudiobooks(),
     loadComics(),
     loadAiringToday(),
     loadUpcoming(),
@@ -447,14 +449,8 @@ function renderRecentlyWatched() {
 async function loadRecentlyAdded() {
   const body = document.getElementById('recently-added-body');
   try {
-    // The books row loads separately so an audiobook outage leaves Plex available.
-    const [data, books] = await Promise.all([
-      api('/api/tautulli/recently-added'),
-      api('/api/audiobooks/recently-added').catch(() => null)
-    ]);
+    const data = await api('/api/tautulli/recently-added');
     store.recentlyAdded = data;
-    store.recentBooks = books?.items || [];
-    store.audiobookBackend = books?.backend;
 
     const sections = data.all
       ? [{ key: 'all', label: null, items: data.all }]
@@ -464,7 +460,7 @@ async function loadRecentlyAdded() {
           { key: 'anime', label: 'Anime', items: data.anime || [] }
         ].filter(s => s.items.length);
 
-    if (!store.recentBooks.length && sections.every(s => !s.items.length)) {
+    if (sections.every(s => !s.items.length)) {
       body.innerHTML = '<p class="empty-state">Nothing added recently.</p>';
       return;
     }
@@ -486,31 +482,44 @@ async function loadRecentlyAdded() {
           </div>
         `).join('')}
       </div>
-    `).join('') + renderBooksRow(store.recentBooks, cap);
+    `).join('');
   } catch (e) {
     body.innerHTML = '<p class="empty-state">Could not reach Tautulli.</p>';
   }
 }
 
+// ---------- Audiobooks ----------
+// Its own panel (loads separately, so an audiobook outage leaves Plex untouched).
 // Audiobook covers are square, so the tiles are too; author sits under the
-// cover because a book title alone is often ambiguous.
-function renderBooksRow(books, cap) {
-  if (!books || !books.length) return '';
-  return `
-    <div class="subsection-label">Books</div>
-    <div class="poster-grid poster-grid-scroll" style="margin-bottom:1rem;">
-      ${books.slice(0, cap).map((b, idx) => `
-        <div class="poster-card book-card" data-cat="books" data-idx="${idx}">
-          <div class="poster-frame book">
-            <img class="poster-img" src="${b.cover || ''}" loading="lazy" onerror="this.style.visibility='hidden'">
-            ${b.addedAt ? `<span class="poster-badge">${timeAgo(b.addedAt)}</span>` : ''}
-            <div class="poster-overlay"><span class="poster-overlay-text">${escapeHtml(b.title)}</span></div>
+// cover because a book title alone is often ambiguous. Hidden when empty.
+async function loadAudiobooks() {
+  const panel = document.getElementById('panel-audiobooks');
+  const body = document.getElementById('audiobooks-body');
+  if (!panel || !body) return;
+  try {
+    const books = await api('/api/audiobooks/recently-added');
+    store.recentBooks = books?.items || [];
+    store.audiobookBackend = books?.backend;
+    const cap = window.matchMedia('(max-width: 900px)').matches ? 6 : 10;
+    panel.classList.toggle('hidden', !store.recentBooks.length);
+    body.innerHTML = store.recentBooks.length ? `
+      <div class="poster-grid poster-grid-scroll" style="margin-bottom:0.3rem;">
+        ${store.recentBooks.slice(0, cap).map((b, idx) => `
+          <div class="poster-card book-card" data-cat="books" data-idx="${idx}">
+            <div class="poster-frame book">
+              <img class="poster-img" src="${b.cover || ''}" loading="lazy" onerror="this.style.visibility='hidden'">
+              ${b.addedAt ? `<span class="poster-badge">${timeAgo(b.addedAt)}</span>` : ''}
+              <div class="poster-overlay"><span class="poster-overlay-text">${escapeHtml(b.title)}</span></div>
+            </div>
+            <div class="poster-sub">${escapeHtml((b.author || '').split(',')[0])}</div>
           </div>
-          <div class="poster-sub">${escapeHtml((b.author || '').split(',')[0])}</div>
-        </div>
-      `).join('')}
-    </div>
-  `;
+        `).join('')}
+      </div>` : '';
+  } catch (e) {
+    store.recentBooks = [];
+    panel.classList.add('hidden');
+  }
+  renumberChannels();
 }
 
 // ---------- New in Comics ----------
@@ -524,7 +533,6 @@ async function loadComics() {
     const data = await api('/api/comics/recently-added');
     const items = data.configured ? data.items : [];
     panel.classList.toggle('hidden', !items.length);
-    renumberChannels(items.length > 0);
     body.innerHTML = `
       <div class="poster-grid poster-grid-scroll">
         ${items.map(c => {
@@ -543,20 +551,24 @@ async function loadComics() {
       </div>`;
   } catch (e) {
     panel.classList.add('hidden');
-    renumberChannels(false);
   }
+  renumberChannels();
 }
 
-// New in Comics is optional (hidden when not configured), so the panels after it are
-// numbered 06-08 when it shows and 05-07 when it does not, never a gap or a repeat.
-function renumberChannels(comicsShown) {
-  const after = ['Airing Today', 'Releasing Soon', 'Download Queue'];
-  document.querySelectorAll('.chan').forEach(el => {
-    const k = after.findIndex(name => (el.parentElement?.textContent || '').includes(name));
-    if (k >= 0 && /^CH\.\d+$/.test(el.textContent.trim())) {
-      el.textContent = 'CH.' + String((comicsShown ? 6 : 5) + k).padStart(2, '0');
-    }
-  });
+// Audiobooks and New in Comics are optional (hidden when empty or not configured), so the
+// panels after Recently Added are numbered from 05 over whichever are actually showing:
+// never a gap or a repeat. Idempotent; each loader calls it when it settles.
+const AFTER_RECENT_PANELS = ['panel-audiobooks', 'panel-comics', 'panel-airing-today', 'panel-upcoming', 'panel-downloads'];
+function renumberChannels() {
+  let n = 4;
+  for (const id of AFTER_RECENT_PANELS) {
+    const sec = document.getElementById(id);
+    if (!sec || sec.classList.contains('hidden')) continue;
+    const chan = sec.querySelector('.chan');
+    if (!chan) continue;
+    n += 1;
+    chan.textContent = 'CH.' + String(n).padStart(2, '0');
+  }
 }
 
 // ---------- Airing Today ----------
@@ -2176,21 +2188,24 @@ document.getElementById('mystats-body').addEventListener('click', e => {
   openTitleInfo(myStatsTopWatched[Number(row.dataset.idx)], { badge: 'MOST WATCHED', period: 'this year', haveThumb: false });
 });
 
+document.getElementById('audiobooks-body').addEventListener('click', e => {
+  const card = e.target.closest('.poster-card');
+  if (!card) return;
+  const b = store.recentBooks[Number(card.dataset.idx)];
+  if (!b) return;
+  const meta = [b.year, b.hours ? `${b.hours} h` : '', b.narrator ? `Narrated by ${b.narrator}` : '', b.produced ? 'Full cast' : ''].filter(Boolean).join(' \u00b7 ');
+  const chan = document.querySelector('#panel-audiobooks .chan')?.textContent || 'CH.05';
+  openInfo({
+    poster: b.cover, title: b.title, badge: `${chan} \u00b7 AUDIOBOOK`,
+    meta: `${b.author ? b.author + ' \u00b7 ' : ''}${meta}`,
+    overview: b.overview, series: b.series, listenUrl: b.link, listenBackend: store.audiobookBackend, square: true
+  });
+});
+
 document.getElementById('recently-added-body').addEventListener('click', e => {
   const card = e.target.closest('.poster-card');
   if (!card) return;
   const cat = card.dataset.cat;
-  if (cat === 'books') {
-    const b = store.recentBooks[Number(card.dataset.idx)];
-    if (!b) return;
-    const meta = [b.year, b.hours ? `${b.hours} h` : '', b.narrator ? `Narrated by ${b.narrator}` : '', b.produced ? 'Full cast' : ''].filter(Boolean).join(' · ');
-    openInfo({
-      poster: b.cover, title: b.title, badge: 'CH.04 · AUDIOBOOK',
-      meta: `${b.author ? b.author + ' · ' : ''}${meta}`,
-      overview: b.overview, series: b.series, listenUrl: b.link, listenBackend: store.audiobookBackend, square: true
-    });
-    return;
-  }
   const list = store.recentlyAdded.all || store.recentlyAdded[cat] || [];
   const i = list[Number(card.dataset.idx)];
   if (!i) return;
