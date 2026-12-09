@@ -3,6 +3,17 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-09 (later) — v1.85.0 to v1.88.0: indexer Test, import reasons, Comics tile, stuck requests, Audiobooks panel
+
+- **Goal**: build the four ideas from the 12-09 review, then tidy the new dashboard panels at the owner's word.
+- **How**: four isolated subagent worktrees (indexer Test button, import block reason, Comics tile, stuck audiobook requests), each code and tests only; I reviewed every diff, merged them into main and bumped versions myself. Review caught two real bugs the workers' tests missed: the import-reason hint was written in the issue-row function (undefined variable, would have thrown on every issue row) and `.com` was matched as an executable; the indexer route required `express-rate-limit`, which is not installed (would have crashed startup; its tests never loaded the route). Fixed, added tests incl. a route load test.
+- **Releases (all pushed to main, Dockhand deployed, live container checked)**: v1.85.0 admin indexer Test button (Prowlarr, then Sonarr/Radarr; expired-login and 429 messages; owner-only, rate limited, audited, safe-mode refused); v1.85.1 blocked-import alerts show the reason, force import hidden and refused for executable releases (no blocklist/delete button, per the standing 2026-08-13 rule); v1.86.0 New in Comics tile (optional `BOOKORBIT_COMICS_LIBRARY_ID`, owner has set it to the comics library, id 4); v1.87.0 stuck audiobook requests (admin warning alert, marked in pending list; sync now bumps `updated_at` only on status change); v1.87.1 Comics tile fixes (fixed card size, no duplicate title link, panel numbers); v1.88.0 Audiobooks moved out of Recently Added into its own panel, numbering follows visible panels. Commits ea66066, b02d80b, 6479118.
+- **Validation**: `npm test` 460 of 460 at v1.88.0 (436 at the start of the session); each release checked live in the browser (tile sizes, panel labels, audiobook info card opens). Worker worktrees and branches removed after merge. After the v1.88.0 deploy the site showed a plain 404 for about a minute while the new container started, then recovered.
+- **Not verified**: the indexer Test button and the import-reason row were not exercised in a browser or against live Prowlarr/Sonarr/Radarr; the Comics tile was built against shapes copied from the audiobook code (it works live); the stuck-requests alert not yet seen with real data (legacy request #13 should show).
+- **Next steps / Handover**: approve Maas requests #11, #12 in BookOrbit; decide request #13 and the Uptime Kuma abs monitor (id 22); remove old ABS/RMAB code and settings after the data is deleted (about early January); optional: Comics tile fetches only the newest 200 issues, so a bulk import of more than 200 can crowd out older series.
+
+---
+
 ### Session 2026-12-09 — v1.84.4 audiobook health card without ReadMeABook
 
 - **Goal**: clear two leftovers from the 12-06 handover: the health card still tied to ReadMeABook (RMAB, retired), and old audiobook monitors.
