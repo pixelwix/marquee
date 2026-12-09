@@ -147,7 +147,11 @@
       </div>
     </section>
 
-<section class="card span4" id="panel-stack" data-section="library">
+    <section class="page-head" id="library-head" data-section="library">
+      <div><h2>Library &amp; Downloads</h2><p id="library-head-sub">Checking downloads and indexers&hellip;</p></div>
+    </section>
+
+    <section class="card span4" id="panel-stack" data-section="library">
       <div class="card-label"><span class="chan">CH.10</span> Stack</div>
       <div class="modal-tabs panel-tabs" role="tablist" aria-label="Library and downloads" data-tabs="library">
         <button type="button" role="tab" id="admin-tab-search" class="modal-tab pill-btn panel-tab active" aria-selected="true" aria-controls="admin-pane-search" data-tab="search"><span class="state-dot"></span><span class="tab-label">Search &amp; add</span><span class="tab-count" hidden></span></button>
@@ -180,14 +184,14 @@
     </section>
 
     <section class="card span4" id="panel-scene-releases" data-section="library">
-      <div class="card-label"><span class="chan">CH.12</span> Scene Releases</div>
+      <div class="card-label"><span class="chan">CH.12</span> Scene Releases <span class="lib-count" id="scene-releases-count" hidden></span></div>
       <p class="panel-note">Watching <a href="https://www.scnsrc.me/category/films/" target="_blank" rel="noopener">scnsrc.me/category/films</a>, filtered to releases that match a real Radarr quality profile and deduped to one per movie — tap a poster for the synopsis, or search Radarr straight from a release.</p>
       <div id="scene-releases-body"><p class="empty-state">Loading…</p></div>
     </section>
 
     <section class="card span4" id="panel-collection-gaps" data-section="library">
       <div class="card-label">
-        <span class="chan">CH.13</span> Collection Gaps
+        <span class="chan">CH.13</span> Collection Gaps <span class="lib-count" id="collection-gaps-count" hidden></span>
         <button id="collection-gaps-refresh-btn" class="pill-btn" style="margin-left:auto;"><span class="btn-label">Refresh</span></button>
       </div>
       <p class="panel-note">Kometa collections (<code>franchises.yml</code>) missing one or more movies, cross-checked live against Radarr.</p>
