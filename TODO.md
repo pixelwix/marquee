@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.84.4.**
+committed and pushed when done. **Current version: v1.87.0.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -80,6 +80,10 @@ gets versioned as it ships, not reconstructed later.
 - **v1.84.2** — fix: report BookOrbit audiobook edition mismatches
 - **v1.84.3** — fix: wait for login history writes to finish
 - **v1.84.4** — fix: retired ReadMeABook no longer shows in the audiobook health card
+- **v1.85.0** — admin indexer panel: Test button runs the indexer test in Prowlarr, Sonarr and Radarr
+- **v1.85.1** — blocked-import alerts show the reason; executable releases cannot be force-imported
+- **v1.86.0** — New in Comics tile (BookOrbit comics library)
+- **v1.87.0** — stuck audiobook requests flagged for the admin
 
 ---
 
@@ -797,6 +801,22 @@ gets versioned as it ships, not reconstructed later.
 ## v1.84.4 - Audiobook health card without ReadMeABook
 
 - [x] With BookOrbit configured, the audiobook health card no longer checks ReadMeABook (retired), so a stopped RMAB cannot turn it red.
+
+## v1.85.0 - Indexer Test button
+
+- [x] Admin indexer pills have a Test button: runs the built-in test in Prowlarr, then in Sonarr and Radarr for the synced entry, and shows per-app results; expired login and rate-limit failures get plain messages. Owner-only, rate limited, audited, refused in safe mode.
+
+## v1.85.1 - Blocked import reasons
+
+- [x] Blocked-import alerts show why (waiting for episode title, executable file, other) with guidance; force import is hidden and refused server-side for releases with an executable. No blocklist or delete added.
+
+## v1.86.0 - New in Comics tile
+
+- [x] Optional dashboard tile of the newest comics from a BookOrbit library, grouped by series (set `BOOKORBIT_COMICS_LIBRARY_ID`; hidden when unset). Covers go through Marquee, never the API key.
+
+## v1.87.0 - Stuck audiobook requests
+
+- [x] Audiobook requests with no change for 3+ days raise a low-severity admin alert (counts and titles only) and are marked in the pending list; the alert clears itself. The request sync now bumps `updated_at` only when the status changes.
 
 ## Ideas` section instead of before it. Restored the correct heading and file ordering
 - [x] The background recap-send job now has a startup-time reconciliation sweep (`recapSendLog.reconcileAbandoned()`, called once in `server.js` before any request can claim anything) — if a redeploy interrupts a batch mid-send, every recipient still marked `sending` from a dead process is immediately flipped to `failed` with a clear reason, instead of sitting silently until some unrelated later attempt happens to reclaim it (which, for a given month, might never happen)
