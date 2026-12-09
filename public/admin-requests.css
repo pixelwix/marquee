@@ -1,1 +1,81 @@
 /* Admin requests page styles (v1.94.0). Owned by one workstream; use theme tokens from style.css. */
+
+/* Requests & Issues: the page header and the Overview row look for the Pending,
+   Open issues and Wanted rows. admin.js builds the rows (.pending-row with
+   .result-poster, .result-info, .pending-actions); admin-requests.js adds the type
+   chip (.rq-type), the stuck chip (.rq-stuck), data-severity on issues and
+   data-rq-stuck on stuck rows. Each list keeps one fixed chip column so titles line
+   up from row to row. */
+
+/* Header: the Search all wanted status sits under the summary line. */
+#requests-head #search-all-wanted-status { text-align: left; margin-top: 0.35rem; font-size: 0.8rem; }
+
+#admin-requests-body, #admin-book-requests-body { --rq-chip-w: 5.4rem; }
+#admin-issues-body { --rq-chip-w: 6.4rem; }
+#wanted-list { --rq-chip-w: 3.6rem; }
+
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row {
+  display: grid;
+  grid-template-columns: 2.5rem var(--rq-chip-w, 5.4rem) minmax(0, 1fr) auto;
+  grid-template-areas: "poster chip info actions";
+  column-gap: 0.85rem;
+  align-items: center;
+  padding: 0.7rem 0.6rem 0.7rem 0.85rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--input-border);
+}
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row:last-child { border-bottom: 0; }
+
+/* Issue and wanted rows open details when tapped anywhere outside their buttons. */
+:is(#admin-issues-body, #wanted-list) > .pending-row { cursor: pointer; }
+:is(#admin-issues-body, #wanted-list) > .pending-row:hover { background: var(--input-bg); }
+
+/* Stuck book requests and overdue wanted items: amber stripe, like a warning alert. */
+:is(#admin-book-requests-body, #wanted-list) > .pending-row[data-rq-stuck] { box-shadow: inset 3px 0 0 var(--amber); }
+
+/* Thumbnails: one 2.5rem column; posters 2:3, book covers square. */
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row > .result-poster {
+  grid-area: poster; width: 2.5rem; height: 3.75rem; border-radius: 6px; background: var(--input-bg);
+}
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row > .result-poster.book { height: 2.5rem; }
+
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row > .rq-type {
+  grid-area: chip; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.ov-tag.rq-type.bad { color: var(--danger); }
+
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row > .result-info { grid-area: info; min-width: 0; }
+
+/* Sub line: requester and age in the Overview's sub-line type, not mono. */
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) .pending-requester {
+  font-family: var(--body); font-size: 0.78rem; flex-wrap: wrap; row-gap: 0.25rem;
+}
+/* A request with no avatar (every book request) would leave an empty gap. */
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body) .pending-requester img[src=""] { display: none; }
+/* Wanted rows: the amber stuck chip replaces the red dot. */
+#wanted-list .pending-requester > .state-dot { display: none; }
+.ov-chip.rq-stuck { text-align: left; white-space: nowrap; }
+
+#admin-issues-body > .pending-row .issue-message { color: var(--text); }
+
+:is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row > .pending-actions {
+  grid-area: actions; justify-self: end; justify-content: flex-end; flex-wrap: wrap;
+  width: auto; padding: 0;
+}
+
+/* Auto Fix swaps an issue row's contents for live grab progress (.release-info). */
+#admin-issues-body > .pending-row > .release-info { grid-column: 1 / -1; min-width: 0; }
+
+/* Phone: the chip moves above the title and the buttons drop under it. */
+@media (max-width: 640px) {
+  :is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    grid-template-areas: "poster chip" "poster info" ". actions";
+    row-gap: 0.3rem;
+    align-items: start;
+    padding-right: 0.25rem;
+  }
+  :is(#admin-requests-body, #admin-book-requests-body, #admin-issues-body, #wanted-list) > .pending-row > .pending-actions {
+    justify-self: start; justify-content: flex-start; padding-top: 0.35rem;
+  }
+}
