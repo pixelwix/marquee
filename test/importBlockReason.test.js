@@ -31,3 +31,9 @@ test('empty detail is unknown and truncates long text', () => {
   assert.equal(classifyImportBlock(null).kind, 'unknown');
   assert.ok(classifyImportBlock('x'.repeat(500)).guidance.length <= 200);
 });
+
+test('a web address in the message is not mistaken for an executable', () => {
+  const r = classifyImportBlock('Not a Custom Format upgrade; see https://wiki.example.com/help');
+  assert.notEqual(r.kind, 'executable');
+  assert.equal(r.forceAllowed, true);
+});

@@ -428,7 +428,6 @@ function createAdminIssueRow(r) {
         <img src="${r.reportedByAvatar || ''}" loading="lazy" onerror="this.style.visibility='hidden'">
         <span class="requester-text"></span>
       </div>
-      <div class="import-hint hidden" style="font-weight:600"></div>
       <div class="issue-message hidden"></div>
     </div>
     <div class="pending-actions">
@@ -467,11 +466,6 @@ function updateAdminIssueRow(row, r) {
   const msgEl = row.querySelector('.issue-message');
   if (r.message) { msgEl.textContent = r.message; msgEl.classList.remove('hidden'); }
   else msgEl.classList.add('hidden');
-  const hintEl = row.querySelector('.import-hint');
-  if (a.importHint) {
-    hintEl.textContent = `${a.importHint.label}: ${a.importHint.guidance}`;
-    hintEl.classList.remove('hidden');
-  } else hintEl.classList.add('hidden');
 }
 
 async function loadAdminIssues() {
@@ -608,6 +602,7 @@ function createAlertRow(a) {
     <div class="result-info">
       <div class="result-title"><span class="alert-dot"></span><span class="alert-title-text"></span></div>
       <div class="pending-requester"><span class="requester-text"></span></div>
+      <div class="import-hint hidden" style="font-weight:600"></div>
       <div class="issue-message hidden"></div>
       <div class="alert-file-list-block hidden">
         <div class="alert-file-list-head">
@@ -683,6 +678,11 @@ function updateAlertRow(row, a) {
   const msgEl = row.querySelector('.issue-message');
   if (summary) { msgEl.textContent = summary; msgEl.classList.remove('hidden'); }
   else msgEl.classList.add('hidden');
+  const hintEl = row.querySelector('.import-hint');
+  if (a.importHint) {
+    hintEl.textContent = `${a.importHint.label}: ${a.importHint.guidance}`;
+    hintEl.classList.remove('hidden');
+  } else hintEl.classList.add('hidden');
 
   // Re-checked every poll, not just at row creation — the hash list this button
   // acts on can genuinely change between polls (e.g. one torrent's problem
