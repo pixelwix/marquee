@@ -2510,12 +2510,33 @@ async function loadIndexers() {
     body.innerHTML = `<div class="monitor-pills">${results.map(i => `
       <span class="monitor-pill ${i.healthy ? 'up' : 'down'}" title="${escapeHtml(i.reason || '')}">
         <span class="${dotClass(!i.healthy)}"></span>${escapeHtml(i.name)}
+        <button type="button" class="indexer-test-btn pill-btn" data-id="${Number(i.id)}">Test</button>
       </span>
-    `).join('')}</div>`;
+    `).join('')}</div><div id="indexer-test-result"></div>`;
   } catch (e) {
     body.innerHTML = '<p class="empty-state">Could not load indexers.</p>';
   }
 }
+
+document.getElementById('indexers-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.indexer-test-btn');
+  if (!btn) return;
+  const out = document.getElementById('indexer-test-result');
+  btn.disabled = true;
+  const prev = btn.textContent;
+  btn.textContent = 'Testing…';
+  try {
+    const r = await api(`/api/prowlarr/indexers/${encodeURIComponent(btn.dataset.id)}/test`, { method: 'POST' });
+    const html = `<p><strong>${escapeHtml(r.name)}</strong></p><ul>${r.results.map(x =>
+      `<li>${escapeHtml(x.app)}: ${x.ok ? 'OK' : escapeHtml(x.message)}</li>`).join('')}</ul>`;
+    await loadIndexers();
+    document.getElementById('indexer-test-result').innerHTML = html;
+  } catch (err) {
+    out.innerHTML = '<p class="empty-state">Could not run the test.</p>';
+    btn.disabled = false;
+    btn.textContent = prev;
+  }
+});
 
 // ---------- Settings ----------
 // Two layers: an overview modal (service health grid + a Deployment button),
