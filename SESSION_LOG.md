@@ -3,6 +3,16 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-09 — v1.84.4 audiobook health card without ReadMeABook
+
+- **Goal**: clear two leftovers from the 12-06 handover: the health card still tied to ReadMeABook (RMAB, retired), and old audiobook monitors.
+- **Changes**: `lib/serviceHealth.js` `checkAudiobooks()` no longer checks RMAB when BookOrbit is configured (a stopped RMAB could turn the card red); new test in `test/bookOrbitClient.test.js` (fails without the fix); version 1.84.4 in `package.json`, `package-lock.json`, `TODO.md` (section + glance line). Commit a5828d5 pushed to main; Dockhand deployed, live container reports 1.84.4 and is healthy.
+- **Validation**: `npm test` 437 of 437 (was 436); new test confirmed failing against the old code. I did not read the live `.env` (project rule); the fix works whether or not `RMAB_URL` is still set there.
+- **Monitors**: Uptime Kuma (CT104) has one monitor still on the retired Audiobookshelf subdomain (id 22 "audiobookshelf", active); that subdomain currently answers 302, so it is not alerting. Left unchanged (owner's call to pause or delete). `books` subdomain 302s to BookOrbit.
+- **Next steps / Handover**: owner to Approve the two Maas requests in BookOrbit (#11, #12); decide on row #13 (re-file or close); decide on the Uptime Kuma ABS monitor; later remove the remaining ABS/RMAB code references and delete their data after about a month (early January); `lib/serviceRegistry.js` still lists the RMAB settings.
+
+---
+
 ### Session 2026-12-06 — BookOrbit takes over audiobooks (v1.84.1 to v1.84.3, retire Audiobookshelf and ReadMeABook)
 
 - **Goal**: Move audiobook library, requests and sign-in to BookOrbit and retire Audiobookshelf (ABS) and ReadMeABook (RMAB).
