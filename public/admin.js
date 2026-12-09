@@ -3795,3 +3795,25 @@ document.getElementById('theme-grid').addEventListener('click', e => {
   setTheme(card.dataset.themeId);
   renderThemeGrid();
 });
+
+
+// ---- Admin section navigation (v1.90.0) ----
+(function adminSections() {
+  const nav = document.getElementById('admin-nav');
+  if (!nav) return;
+  const panels = [...document.querySelectorAll('.bento > [data-section]')];
+  const have = new Set(panels.map(p => p.dataset.section));
+  nav.querySelectorAll('[data-nav]').forEach(a => { if (!have.has(a.dataset.nav)) a.hidden = true; });
+  function show() {
+    let sec = (location.hash || '').slice(1);
+    if (!have.has(sec)) sec = have.has('overview') ? 'overview' : [...have][0];
+    panels.forEach(p => { p.hidden = p.dataset.section !== sec; });
+    nav.querySelectorAll('[data-nav]').forEach(a => {
+      if (a.dataset.nav === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    window.dispatchEvent(new Event('resize'));
+  }
+  window.addEventListener('hashchange', show);
+  document.getElementById('admin-nav-settings').addEventListener('click', () => document.getElementById('open-settings-btn').click());
+  show();
+})();

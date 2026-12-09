@@ -60,10 +60,19 @@
     </div>
   </div>
 
+<div class="admin-layout">
+  <nav class="admin-nav" id="admin-nav" aria-label="Admin sections">
+    <a href="#overview" data-nav="overview">Overview</a>
+    <a href="#requests" data-nav="requests">Requests &amp; Issues</a>
+    <a href="#library" data-nav="library">Library &amp; Downloads</a>
+    <a href="#origins" data-nav="origins">Stream Origins</a>
+    <button type="button" id="admin-nav-settings" class="admin-nav-settings">Settings &amp; Scripts</button>
+  </nav>
+  <div class="admin-main">
   <!-- BENTO GRID -->
   <div class="bento">
 
-    <section class="card span4" id="panel-alerts">
+    <section class="card span4" id="panel-alerts" data-section="overview">
       <div class="card-label"><span class="chan">CH.08</span> Alerts</div>
       <div class="settings-section-row">
         <h4 class="admin-subhead">Stack Health</h4>
@@ -72,7 +81,7 @@
       <div id="alerts-body"><p class="empty-state">Loading…</p></div>
     </section>
 
-    <section class="card span4" id="panel-admin">
+    <section class="card span4" id="panel-admin" data-section="requests">
       <div class="card-label"><span class="chan">CH.09</span> Family</div>
       <div class="settings-section-row">
         <h4 class="admin-subhead">Wanted / Missing</h4>
@@ -93,7 +102,7 @@
       <div id="admin-issues-body"><p class="empty-state">Loading…</p></div>
     </section>
 
-    <section class="card span4" id="panel-origins">
+    <section class="card span4" id="panel-origins" data-section="origins">
       <div class="card-label"><span class="chan">CH.11</span> Origins</div>
       <div class="settings-section-row">
         <h4 class="admin-subhead">Stream Origins</h4>
@@ -107,7 +116,7 @@
       <div id="origins-body"><p class="empty-state">Loading…</p></div>
     </section>
 
-    <section class="card span4" id="panel-stack">
+    <section class="card span4" id="panel-stack" data-section="library">
       <div class="card-label"><span class="chan">CH.10</span> Stack</div>
       <h4 class="admin-subhead">Search Library</h4>
       <input id="library-search-input" type="text" placeholder="Search your Radarr/Sonarr library…" autocomplete="off">
@@ -125,13 +134,13 @@
       <div id="indexers-body"><p class="empty-state">Loading…</p></div>
     </section>
 
-    <section class="card span4" id="panel-scene-releases">
+    <section class="card span4" id="panel-scene-releases" data-section="library">
       <div class="card-label"><span class="chan">CH.12</span> Scene Releases</div>
       <p class="panel-note">Watching <a href="https://www.scnsrc.me/category/films/" target="_blank" rel="noopener">scnsrc.me/category/films</a>, filtered to releases that match a real Radarr quality profile and deduped to one per movie — tap a poster for the synopsis, or search Radarr straight from a release.</p>
       <div id="scene-releases-body"><p class="empty-state">Loading…</p></div>
     </section>
 
-    <section class="card span4" id="panel-collection-gaps">
+    <section class="card span4" id="panel-collection-gaps" data-section="library">
       <div class="card-label">
         <span class="chan">CH.13</span> Collection Gaps
         <button id="collection-gaps-refresh-btn" class="pill-btn" style="margin-left:auto;"><span class="btn-label">Refresh</span></button>
@@ -141,6 +150,8 @@
     </section>
 
   </div>
+  </div>
+</div>
   <div class="app-footer">{{SITE_NAME}} <span id="footer-ver" class="footer-ver">v{{APP_VERSION}}</span><span id="plex-uptime-footer"></span> &middot; &copy; {{COPYRIGHT_YEAR}}</div>
 </div>
 

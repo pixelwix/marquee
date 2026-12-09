@@ -1587,3 +1587,21 @@ body {
   .script-row .pill-btn { grid-column: 2; grid-row: 3; }
 }
 .script-detail[hidden] { display: none; }
+
+/* Admin section navigation (v1.90.0): sidebar on wide screens, scrolling pill bar on phones */
+.admin-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.admin-main { min-width: 0; }
+.admin-nav { position: sticky; top: 0.8rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.admin-nav a, .admin-nav-settings { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text); padding: 0.5rem 0.8rem; border-radius: 10px; font-size: 0.88rem; font-weight: 500; border: 1px solid transparent; background: transparent; font-family: inherit; cursor: pointer; text-align: left; }
+.admin-nav a:hover, .admin-nav-settings:hover { background: var(--input-bg); }
+.admin-nav a[aria-current="page"] { background: var(--card); border-color: var(--card-border); box-shadow: var(--card-shadow); }
+.admin-nav-settings { margin-top: 0.6rem; color: var(--muted); border-top: 1px solid var(--input-border); border-radius: 0 0 10px 10px; }
+.admin-nav .nav-count { font: 500 0.68rem var(--mono); padding: 0 0.45rem; border-radius: 99px; background: var(--input-bg); color: var(--muted); }
+.admin-nav .nav-count.warn { background: var(--danger); color: #fff; }
+@media (max-width: 860px) {
+  .admin-layout { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .admin-nav { position: static; flex-direction: row; overflow-x: auto; gap: 0.4rem; padding-bottom: 0.3rem; scrollbar-width: none; }
+  .admin-nav a, .admin-nav-settings { white-space: nowrap; border-color: var(--input-border); border-radius: 99px; flex: none; margin: 0; }
+  .admin-nav-settings { border-top: 1px solid var(--input-border); }
+}
+.bento > [data-section][hidden] { display: none; }
