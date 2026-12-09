@@ -1646,3 +1646,18 @@ body {
   .admin-nav-settings { position: relative; margin-left: 0.7rem; }
   .admin-nav-settings::before { content: ""; position: absolute; left: calc(-0.55rem - 1.5px); top: 22%; bottom: 22%; width: 1px; background: var(--input-border); pointer-events: none; }
 }
+/* In-panel tabs (Requests & Issues, Library & Downloads): the Settings modal's
+   pill tabs, kept on one line and scrolled sideways on narrow screens instead
+   of wrapping. width:0 + min-width keeps the tab row out of the card's
+   min-content width, so a long row never widens the page; the 3px padding and
+   matching negative margin leave room for the focus ring inside the scroller. */
+.modal-tabs.panel-tabs {
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  width: 0; min-width: calc(100% + 6px); padding: 3px; margin: -3px -3px calc(0.85rem - 3px);
+}
+.panel-tabs::-webkit-scrollbar { display: none; }
+.panel-tab .tab-count { font: 500 0.66rem var(--mono); padding: 0 0.4rem; border-radius: 99px; background: var(--input-bg); color: var(--muted); font-variant-numeric: tabular-nums; }
+.panel-tab .tab-count[hidden] { display: none; }
+.panel-pane { display: flex; flex-direction: column; min-width: 0; }
+.panel-pane[hidden] { display: none; }
+.panel-pane > .admin-subhead:first-child { margin-top: 0; }
