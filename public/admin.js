@@ -428,6 +428,7 @@ function createAdminIssueRow(r) {
         <img src="${r.reportedByAvatar || ''}" loading="lazy" onerror="this.style.visibility='hidden'">
         <span class="requester-text"></span>
       </div>
+      <div class="import-hint hidden" style="font-weight:600"></div>
       <div class="issue-message hidden"></div>
     </div>
     <div class="pending-actions">
@@ -466,6 +467,11 @@ function updateAdminIssueRow(row, r) {
   const msgEl = row.querySelector('.issue-message');
   if (r.message) { msgEl.textContent = r.message; msgEl.classList.remove('hidden'); }
   else msgEl.classList.add('hidden');
+  const hintEl = row.querySelector('.import-hint');
+  if (a.importHint) {
+    hintEl.textContent = `${a.importHint.label}: ${a.importHint.guidance}`;
+    hintEl.classList.remove('hidden');
+  } else hintEl.classList.add('hidden');
 }
 
 async function loadAdminIssues() {
@@ -554,7 +560,7 @@ function autofixAction(a) {
       confirm: `Remove ${n} dead torrent${n === 1 ? '' : 's'}? Their downloaded files (already unreachable — that's why they're flagged) are removed along with them.`,
     };
   }
-  if (a.actionData?.type === 'arr-force-import') {
+  if (a.actionData?.type === 'arr-force-import' && a.importHint?.forceAllowed !== false) {
     return {
       kind: 'arr-force-import', endpoint: 'arr-force-import', label: 'Force import', busyLabel: 'Importing…',
       confirm: 'Force this import through despite the rejection? It re-affirms the match Sonarr/Radarr already found — no blocklist, no file deletion.',
