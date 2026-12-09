@@ -3872,3 +3872,117 @@ document.getElementById('strip-scripts-tile')?.addEventListener('click', () => {
 });
 refreshStripExtras();
 setInterval(() => { if (!document.hidden) refreshStripExtras(); }, 60000);
+
+
+// ---- In-panel tabs: Requests & Issues, Library & Downloads ----
+// Panes only toggle the hidden attribute. Every loader above still polls and
+// renders into its own body by id whether or not its pane is showing, so
+// reconcileList and the counts stay current on every tab. Pure helpers
+// (pickTab, nextTabIndex, countLabel) live in adminTabs.js.
+const adminPanelTabs = (function adminPanelTabs() {
+  const groups = {};
+  const storeKey = group => `marquee-admin-tab-${group}`;
+  function remember(group, key) {
+    try { localStorage.setItem(storeKey(group), key); } catch (e) { /* storage blocked: just don't remember */ }
+  }
+  function remembered(group) {
+    try { return localStorage.getItem(storeKey(group)); } catch (e) { return null; }
+  }
+
+  // Show more under an import issue is measured when its row renders, which
+  // reads as "not clipped" while the pane is hidden. Re-measure once it shows.
+  function remeasureImportClamp() {
+    const pane = document.getElementById('admin-pane-imports');
+    if (!pane || pane.hidden || !pane.offsetParent) return;
+    pane.querySelectorAll('#import-issues-body [data-recon-key]').forEach(row => {
+      const msg = row.querySelector('.issue-message');
+      const more = row.querySelector('.msg-more');
+      if (!msg || !more) return;
+      const clipped = msg.scrollHeight > msg.clientHeight + 1;
+      more.classList.toggle('hidden', !clipped && !msg.classList.contains('expanded'));
+    });
+  }
+
+  function select(group, key, focus) {
+    const g = groups[group];
+    if (!g) return;
+    g.tabs.forEach((tab, i) => {
+      const on = tab.dataset.tab === key;
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      if (g.panes[i]) g.panes[i].hidden = !on;
+      if (on && focus) tab.focus(); // focus also scrolls a cut-off tab into the bar's view
+    });
+    if (key === 'imports') remeasureImportClamp();
+  }
+
+  function setCount(group, key, n) {
+    const tab = groups[group] && groups[group].tabs.find(t => t.dataset.tab === key);
+    if (!tab) return;
+    const badge = tab.querySelector('.tab-count');
+    const label = AdminTabs.countLabel(n);
+    if (badge.textContent !== label) badge.textContent = label;
+    badge.hidden = !label;
+    const name = tab.querySelector('.tab-label').textContent;
+    tab.setAttribute('aria-label', label ? `${name} (${label})` : name);
+  }
+
+  if (!window.AdminTabs) return { select() {}, setCount() {} };
+
+  document.querySelectorAll('[role="tablist"][data-tabs]').forEach(list => {
+    const group = list.dataset.tabs;
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const panes = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+    groups[group] = { tabs, panes };
+    list.addEventListener('click', e => {
+      const tab = e.target.closest('[role="tab"]');
+      if (!tab || !list.contains(tab)) return;
+      select(group, tab.dataset.tab);
+      remember(group, tab.dataset.tab);
+    });
+    list.addEventListener('keydown', e => {
+      const next = AdminTabs.nextTabIndex(tabs.indexOf(e.target.closest('[role="tab"]')), e.key, tabs.length);
+      if (next == null) return;
+      e.preventDefault();
+      select(group, tabs[next].dataset.tab, true);
+      remember(group, tabs[next].dataset.tab);
+    });
+    select(group, AdminTabs.pickTab(remembered(group), tabs.map(t => t.dataset.tab)));
+  });
+
+  // Switching admin sections fires a resize (see adminSections above); the
+  // Library section may have just appeared with Import issues already open.
+  let resizeQueued = false;
+  window.addEventListener('resize', () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => { resizeQueued = false; remeasureImportClamp(); });
+  });
+
+  return { select, setCount };
+})();
+
+// Count badges on the Requests & Issues tabs, read from what the loaders
+// already rendered: a MutationObserver on their bodies, so a count also drops
+// the moment a row is approved, declined or resolved, not just on the next poll.
+(function requestTabCounts() {
+  const byId = id => document.getElementById(id);
+  const rows = el => (el ? el.querySelectorAll(':scope > [data-recon-key]').length : 0);
+  const shown = el => !!el && !el.classList.contains('hidden');
+  function recount() {
+    const bookWrap = byId('admin-book-requests-wrap');
+    const books = shown(bookWrap) ? rows(byId('admin-book-requests-body')) : 0;
+    adminPanelTabs.setCount('requests', 'pending', rows(byId('admin-requests-body')) + books);
+    adminPanelTabs.setCount('requests', 'issues', rows(byId('admin-issues-body')));
+    // loadWanted shows View list only after a successful load with something
+    // missing; otherwise wantedResults may be stale from an earlier poll.
+    adminPanelTabs.setCount('requests', 'wanted', shown(byId('view-wanted-btn')) ? wantedResults.length : 0);
+  }
+  const observer = new MutationObserver(recount);
+  ['admin-requests-body', 'admin-book-requests-body', 'admin-issues-body', 'wanted-body']
+    .forEach(id => { const el = byId(id); if (el) observer.observe(el, { childList: true }); });
+  ['admin-book-requests-wrap', 'view-wanted-btn']
+    .forEach(id => { const el = byId(id); if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+  recount();
+})();

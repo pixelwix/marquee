@@ -90,23 +90,34 @@
 
     <section class="card span4" id="panel-admin" data-section="requests">
       <div class="card-label"><span class="chan">CH.09</span> Family</div>
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Wanted / Missing</h4>
-        <div class="settings-section-row" style="gap:0.5rem;">
-          <button id="view-wanted-btn" class="pill-btn hidden"><span class="state-dot"></span>View list</button>
-          <button id="search-all-wanted-btn" class="pill-btn"><span class="state-dot"></span>Search All</button>
+      <div class="modal-tabs panel-tabs" role="tablist" aria-label="Requests and issues" data-tabs="requests">
+        <button type="button" role="tab" id="admin-tab-pending" class="modal-tab pill-btn panel-tab active" aria-selected="true" aria-controls="admin-pane-pending" data-tab="pending"><span class="state-dot"></span><span class="tab-label">Pending</span><span class="tab-count" hidden></span></button>
+        <button type="button" role="tab" id="admin-tab-issues" class="modal-tab pill-btn panel-tab" aria-selected="false" aria-controls="admin-pane-issues" data-tab="issues" tabindex="-1"><span class="state-dot"></span><span class="tab-label">Open issues</span><span class="tab-count" hidden></span></button>
+        <button type="button" role="tab" id="admin-tab-wanted" class="modal-tab pill-btn panel-tab" aria-selected="false" aria-controls="admin-pane-wanted" data-tab="wanted" tabindex="-1"><span class="state-dot"></span><span class="tab-label">Wanted / missing</span><span class="tab-count" hidden></span></button>
+      </div>
+      <div class="panel-pane" role="tabpanel" id="admin-pane-pending" aria-labelledby="admin-tab-pending" data-pane="pending">
+        <h4 class="admin-subhead">Pending requests</h4>
+        <div id="admin-requests-body"><p class="empty-state">Loading…</p></div>
+        <div id="admin-book-requests-wrap" class="hidden">
+          <h4 class="admin-subhead">Pending book requests</h4>
+          <div id="admin-book-requests-body"><p class="empty-state">Loading…</p></div>
         </div>
       </div>
-      <p id="search-all-wanted-status" class="settings-status hidden"></p>
-      <div id="wanted-body"><p class="empty-state">Loading…</p></div>
-      <h4 class="admin-subhead">Pending requests</h4>
-      <div id="admin-requests-body"><p class="empty-state">Loading…</p></div>
-      <div id="admin-book-requests-wrap" class="hidden">
-        <h4 class="admin-subhead">Pending book requests</h4>
-        <div id="admin-book-requests-body"><p class="empty-state">Loading…</p></div>
+      <div class="panel-pane" role="tabpanel" id="admin-pane-issues" aria-labelledby="admin-tab-issues" data-pane="issues" hidden>
+        <h4 class="admin-subhead">Open issues</h4>
+        <div id="admin-issues-body"><p class="empty-state">Loading…</p></div>
       </div>
-      <h4 class="admin-subhead">Open issues</h4>
-      <div id="admin-issues-body"><p class="empty-state">Loading…</p></div>
+      <div class="panel-pane" role="tabpanel" id="admin-pane-wanted" aria-labelledby="admin-tab-wanted" data-pane="wanted" hidden>
+        <div class="settings-section-row">
+          <h4 class="admin-subhead">Wanted / Missing</h4>
+          <div class="settings-section-row" style="gap:0.5rem;">
+            <button id="view-wanted-btn" class="pill-btn hidden"><span class="state-dot"></span>View list</button>
+            <button id="search-all-wanted-btn" class="pill-btn"><span class="state-dot"></span>Search All</button>
+          </div>
+        </div>
+        <p id="search-all-wanted-status" class="settings-status hidden"></p>
+        <div id="wanted-body"><p class="empty-state">Loading…</p></div>
+      </div>
     </section>
 
     <section class="card span4" id="panel-origins" data-section="origins">
@@ -125,20 +136,34 @@
 
     <section class="card span4" id="panel-stack" data-section="library">
       <div class="card-label"><span class="chan">CH.10</span> Stack</div>
-      <h4 class="admin-subhead">Search Library</h4>
-      <input id="library-search-input" type="text" placeholder="Search your Radarr/Sonarr library…" autocomplete="off">
-      <div id="library-search-body"><p class="empty-state">Type to search.</p></div>
-      <h4 class="admin-subhead">Find &amp; Download</h4>
-      <input id="find-media-input" type="text" placeholder="Search for a movie or show to add…" autocomplete="off">
-      <div id="find-media-body"><p class="empty-state">Type to search.</p></div>
-      <h4 class="admin-subhead">Seeding</h4>
-      <div id="seeding-body"><p class="empty-state">Loading…</p></div>
-      <h4 class="admin-subhead">Download Issues</h4>
-      <div id="download-issues-body"><p class="empty-state">Loading…</p></div>
-      <h4 class="admin-subhead">Import Issues</h4>
-      <div id="import-issues-body"><p class="empty-state">Loading…</p></div>
-      <h4 class="admin-subhead">Indexers</h4>
-      <div id="indexers-body"><p class="empty-state">Loading…</p></div>
+      <div class="modal-tabs panel-tabs" role="tablist" aria-label="Library and downloads" data-tabs="library">
+        <button type="button" role="tab" id="admin-tab-search" class="modal-tab pill-btn panel-tab active" aria-selected="true" aria-controls="admin-pane-search" data-tab="search"><span class="state-dot"></span><span class="tab-label">Search &amp; add</span><span class="tab-count" hidden></span></button>
+        <button type="button" role="tab" id="admin-tab-downloads" class="modal-tab pill-btn panel-tab" aria-selected="false" aria-controls="admin-pane-downloads" data-tab="downloads" tabindex="-1"><span class="state-dot"></span><span class="tab-label">Downloads</span><span class="tab-count" hidden></span></button>
+        <button type="button" role="tab" id="admin-tab-imports" class="modal-tab pill-btn panel-tab" aria-selected="false" aria-controls="admin-pane-imports" data-tab="imports" tabindex="-1"><span class="state-dot"></span><span class="tab-label">Import issues</span><span class="tab-count" hidden></span></button>
+        <button type="button" role="tab" id="admin-tab-indexers" class="modal-tab pill-btn panel-tab" aria-selected="false" aria-controls="admin-pane-indexers" data-tab="indexers" tabindex="-1"><span class="state-dot"></span><span class="tab-label">Indexers</span><span class="tab-count" hidden></span></button>
+      </div>
+      <div class="panel-pane" role="tabpanel" id="admin-pane-search" aria-labelledby="admin-tab-search" data-pane="search">
+        <h4 class="admin-subhead">Search Library</h4>
+        <input id="library-search-input" type="text" placeholder="Search your Radarr/Sonarr library…" autocomplete="off">
+        <div id="library-search-body"><p class="empty-state">Type to search.</p></div>
+        <h4 class="admin-subhead">Find &amp; Download</h4>
+        <input id="find-media-input" type="text" placeholder="Search for a movie or show to add…" autocomplete="off">
+        <div id="find-media-body"><p class="empty-state">Type to search.</p></div>
+      </div>
+      <div class="panel-pane" role="tabpanel" id="admin-pane-downloads" aria-labelledby="admin-tab-downloads" data-pane="downloads" hidden>
+        <h4 class="admin-subhead">Seeding</h4>
+        <div id="seeding-body"><p class="empty-state">Loading…</p></div>
+        <h4 class="admin-subhead">Download Issues</h4>
+        <div id="download-issues-body"><p class="empty-state">Loading…</p></div>
+      </div>
+      <div class="panel-pane" role="tabpanel" id="admin-pane-imports" aria-labelledby="admin-tab-imports" data-pane="imports" hidden>
+        <h4 class="admin-subhead">Import Issues</h4>
+        <div id="import-issues-body"><p class="empty-state">Loading…</p></div>
+      </div>
+      <div class="panel-pane" role="tabpanel" id="admin-pane-indexers" aria-labelledby="admin-tab-indexers" data-pane="indexers" hidden>
+        <h4 class="admin-subhead">Indexers</h4>
+        <div id="indexers-body"><p class="empty-state">Loading…</p></div>
+      </div>
     </section>
 
     <section class="card span4" id="panel-scene-releases" data-section="library">
@@ -625,6 +650,7 @@
 </div>
 <script src="shared.js?v={{ASSET_VERSION}}"></script>
 <script src="originsWorldPath.js?v={{ASSET_VERSION}}"></script>
+<script src="adminTabs.js?v={{ASSET_VERSION}}"></script>
 <script src="admin.js?v={{ASSET_VERSION}}"></script>
 </body>
 </html>
