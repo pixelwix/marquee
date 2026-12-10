@@ -1713,6 +1713,20 @@ a.ov-health:hover { background: var(--input-bg); }
 .ov-card > #alerts-body { padding-bottom: 0.9rem; }
 .ov-card .empty-state { padding: 0.8rem 0; margin: 0; }
 .ov-card .pill-btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+/* Overview alert rows follow the mockup: flat tinted app badges, no title dot (the stripe shows severity),
+   the one-click fix as the primary button and Dismiss as a quiet one. */
+#alerts-body .app-icon { width: 34px; height: 34px; border-radius: 10px; font: 700 0.7rem var(--mono); letter-spacing: 0; background: var(--input-bg); color: var(--muted); }
+#alerts-body .app-icon.sonarr, #alerts-body .app-icon.overseerr { background: rgba(47,111,237,0.12); color: color-mix(in srgb, #2F6FED 80%, var(--text)); }
+#alerts-body .app-icon.prowlarr, #alerts-body .app-icon.radarr { background: rgba(224,138,30,0.16); color: var(--amber); }
+#alerts-body .app-icon.radarr { background: rgba(214,69,69,0.13); color: var(--danger); }
+#alerts-body .app-icon.marquee, #alerts-body .app-icon.downloads { background: rgba(15,143,118,0.13); color: var(--teal); }
+#alerts-body .alert-dot { display: none; }
+#alerts-body .pending-row[data-severity] { padding-left: 0.9rem; }
+#alerts-body .autofix-btn { background: var(--teal); border-color: var(--teal); color: var(--bg); }
+#alerts-body .autofix-btn:hover { filter: brightness(1.08); color: var(--bg); }
+#alerts-body .dismiss-alert-btn { border-color: transparent; background: transparent; color: var(--muted); }
+#alerts-body .dismiss-alert-btn:hover { border-color: var(--input-border); }
+.ov-row a.pill-btn { text-decoration: none; }
 @media (max-width: 1080px) { .ov-cols { grid-template-columns: minmax(0, 1fr); } }
 .ov-more { display: block; padding-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
 .ov-led { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); }

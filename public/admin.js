@@ -594,6 +594,9 @@ const APP_ICONS = {
   overseerr: { label: 'OV', cls: 'overseerr' },
   downloads: { label: 'DL', cls: 'downloads' },
   qbittorrent: { label: 'QB', cls: 'downloads' },
+  books: { label: 'BK', cls: 'marquee' },
+  uptimeKuma: { label: 'UK', cls: 'marquee' },
+  marquee: { label: 'MQ', cls: 'marquee' },
 };
 function appIconInfo(app) {
   return APP_ICONS[app] || { label: (app || '?').slice(0, 2).toUpperCase(), cls: 'default' };
