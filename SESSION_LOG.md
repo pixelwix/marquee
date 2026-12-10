@@ -10,6 +10,9 @@ Per-version detail lives in `TODO.md`; this file is the handover between session
 - **Validation**: `npm test` 531 of 531 (new `test/adminOverviewStorage.test.js`); live as 1.95.1; checked in the browser at desktop width, real numbers shown.
 - **Not verified**: phone width and the OLED/Midnight Cyber themes; the rest of the mockup's Overview was not re-compared line by line (offered).
 - **Other work that day** (homelab, details in homelab-ops SESSION_LOG): BookOrbit auto-provision, OPDS-via-Plex gateway in plex-sso, scripts-agent "Check log" fix.
+- **v1.95.2 (later the same session)**: owner felt the Overview was "off" from the mockup. Rendered the style-A mockup (`admin-styles.html`) with headless Chromium from the file (no server) and compared with the live page at 1568 px. Drift found and fixed: summary tiles were one joined bar without trend lines (now four cards with state-coloured top edge, number and trend line); Alerts was full width with a 50/50 split below (now Needs attention + Waiting on you in a 1.65fr left column, Storage + Health right, one column under 1080px); CH.xx card tags replaced by plain titles with divider and right-hand note/count. Trend lines use per-browser samples in localStorage (`marquee-admin-trends`, one per 5 min, newest 48; helper `public/adminTrend.js`, flat until two samples). Commit 088c911, `npm test` 536 of 536, live as 1.95.2 and checked in the browser.
+- **Left different on purpose**: Waiting on you keeps a Review link (mockup shows inline Approve/Decline); the site's own 912 px container is narrower than the mockup's 1360; the hero keeps the site layout with the headline as a greeting below it.
+- **Not verified**: alert rows against the mockup (no open alerts to look at), phone width, OLED/Midnight Cyber themes, pages other than the Overview.
 
 ### Session 2026-12-09 (night) — v1.92.1 to v1.95.0: admin pages follow the new Overview look
 
