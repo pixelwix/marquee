@@ -1685,6 +1685,15 @@ a.ov-health:hover { background: var(--input-bg); }
 .ov-sub { font-size: 0.78rem; color: var(--muted); }
 .ov-tag { font: 500 0.66rem var(--mono); padding: 0.1rem 0.5rem; border-radius: 99px; background: var(--input-bg); color: var(--teal); white-space: nowrap; }
 .ov-tag.warn { color: var(--amber); }
+.ov-stack { display: grid; gap: 1.1rem; align-content: start; min-width: 0; }
+.ov-meter { padding: 0.55rem 0; border-bottom: 1px solid var(--line, rgba(20,25,35,0.08)); }
+.ov-meter:last-child { border-bottom: 0; }
+.ov-meter-top { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 600; min-width: 0; }
+.ov-meter-top span:first-child { overflow-wrap: anywhere; }
+.ov-meter-top span:last-child { font: 500 0.75rem var(--mono); color: var(--muted); white-space: nowrap; }
+.ov-bar { height: 7px; border-radius: 99px; background: var(--input-bg); margin-top: 0.4rem; overflow: hidden; }
+.ov-bar i { display: block; height: 100%; border-radius: 99px; background: var(--teal); }
+.ov-bar i.warn { background: var(--amber); }
 .ov-more { display: block; padding-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
 .ov-led { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); }
 .ov-led.warn { background: var(--amber); } .ov-led.bad { background: var(--danger); }

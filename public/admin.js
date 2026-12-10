@@ -2091,6 +2091,18 @@ function diskProjectionLabel(projection) {
   return { text: `~${d} day${d === 1 ? '' : 's'} left`, level };
 }
 
+// Overview > Storage card: one slim free-space meter per volume (fullest first), from the same data as the hero gauges.
+function renderOverviewStorage(disks) {
+  const el = document.getElementById('storage-body');
+  if (!el) return;
+  if (!disks || !disks.length) { el.innerHTML = '<p class="empty-state">No disk info available.</p>'; return; }
+  el.innerHTML = [...disks].sort((a, b) => b.usedPercent - a.usedPercent).map(d => `
+    <div class="ov-meter">
+      <div class="ov-meter-top"><span>${escapeHtml(d.path)}</span><span>${formatBytes(d.freeBytes)} free</span></div>
+      <div class="ov-bar" role="img" aria-label="${d.usedPercent}% used"><i class="${d.usedPercent >= 90 ? 'warn' : ''}" style="width:${Math.min(100, Math.max(0, d.usedPercent))}%"></i></div>
+    </div>`).join('');
+}
+
 async function loadDiskSpace() {
   const body = document.getElementById('diskspace-body');
   let disks;
@@ -2098,8 +2110,11 @@ async function loadDiskSpace() {
     disks = await api('/api/owner/diskspace');
   } catch (e) {
     body.innerHTML = '<p class="empty-state">Could not load disk space.</p>';
+    const st = document.getElementById('storage-body');
+    if (st) st.innerHTML = '<p class="empty-state">Could not load disk space.</p>';
     return;
   }
+  renderOverviewStorage(disks);
   if (!disks.length) { body.innerHTML = '<p class="empty-state">No disk info available.</p>'; return; }
 
   // Trend data is a bonus on top of the current-state rows above, not a

@@ -110,10 +110,16 @@
       <div class="card-label"><span class="chan">CH.07</span> Waiting on you</div>
       <div id="waiting-body"><p class="empty-state">Loading&hellip;</p></div>
     </section>
-    <section class="card span2" id="panel-health" data-section="overview">
-      <div class="card-label"><span class="chan">CH.06</span> Health</div>
-      <div id="health-body"><p class="empty-state">Loading&hellip;</p></div>
-    </section>
+    <div class="ov-stack span2" data-section="overview">
+      <section class="card" id="panel-storage">
+        <div class="card-label"><span class="chan">CH.05</span> Storage</div>
+        <div id="storage-body"><p class="empty-state">Loading&hellip;</p></div>
+      </section>
+      <section class="card" id="panel-health">
+        <div class="card-label"><span class="chan">CH.06</span> Health</div>
+        <div id="health-body"><p class="empty-state">Loading&hellip;</p></div>
+      </section>
+    </div>
 
     <section class="page-head" id="requests-head" data-section="requests">
       <div>

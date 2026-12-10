@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.95.0.**
+committed and pushed when done. **Current version: v1.95.1.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -86,6 +86,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.87.0** — stuck audiobook requests flagged for the admin
 - **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
 - **v1.88.0** — Audiobooks get their own dashboard panel; panel numbers follow what is showing
+- **v1.95.1** — fix: Overview gets the Storage card from the mockup (free-space meters above Health)
 - **v1.95.0** — admin redesign complete: Library & Downloads and People & content pages follow the Overview look
 - **v1.94.0** — admin redesign continues: Requests & Issues and the System pages (Services, Status, Scripts, Audit Log) get headers, status colour and tidy rows
 - **v1.93.1** — fix: a missing CSS brace from the v1.92.0 merge swallowed later styles (tabs, Overview); added a test
@@ -838,6 +839,10 @@ gets versioned as it ships, not reconstructed later.
 ## v1.88.0 - Audiobooks panel
 
 - [x] The Books row moved out of Recently Added into its own "Audiobooks" panel (hidden when there are none; an audiobook outage still leaves Recently Added alone). Panels after Recently Added are numbered over whichever are showing, from CH.05.
+
+## v1.95.1 - Storage card on the Overview
+
+- [x] Fix: the approved mockup had a Storage card in the Overview (one free-space meter per volume, above Health); the build had only the hero gauges. Added it, fed by the same disk data, fullest volume first, amber at 90% used.
 
 ## v1.95.0 - Admin redesign complete
 
