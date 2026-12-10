@@ -1694,6 +1694,26 @@ a.ov-health:hover { background: var(--input-bg); }
 .ov-bar { height: 7px; border-radius: 99px; background: var(--input-bg); margin-top: 0.4rem; overflow: hidden; }
 .ov-bar i { display: block; height: 100%; border-radius: 99px; background: var(--teal); }
 .ov-bar i.warn { background: var(--amber); }
+/* v1.95.2: Overview matches the approved style-A mockup: separate summary tiles with trend lines,
+   Needs attention + Waiting on you in a wide left column, Storage + Health on the right. */
+.overview-strip { gap: 1.1rem; overflow: visible; }
+.overview-strip .strip-tile { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; box-shadow: var(--card-shadow); overflow: hidden; padding: 0.9rem 1rem 0.7rem; min-width: 0; }
+.strip-tile[data-state="bad"] { --tc: var(--danger); } .strip-tile[data-state="warn"] { --tc: var(--amber); } .strip-tile[data-state="ok"] { --tc: var(--teal); }
+.strip-trend { display: block; width: 100%; height: 30px; margin-top: 0.4rem; color: var(--tc, var(--muted)); }
+.strip-trend .f { fill: currentColor; opacity: 0.14; stroke: none; }
+.strip-trend .l { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ov-cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; min-width: 0; }
+.ov-cols > .ov-stack { display: grid; gap: 1.1rem; align-content: start; min-width: 0; }
+.ov-card { padding: 0; overflow: hidden; }
+.ov-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--input-border); flex-wrap: wrap; }
+.ov-head h2 { margin: 0; font: 600 0.95rem var(--display); letter-spacing: -0.01em; }
+.ov-head small { color: var(--muted); }
+.ov-head-r { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ov-card > div[id$="-body"] { padding: 0.15rem 1.1rem 0.5rem; }
+.ov-card > #alerts-body { padding-bottom: 0.9rem; }
+.ov-card .empty-state { padding: 0.8rem 0; margin: 0; }
+.ov-card .pill-btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+@media (max-width: 1080px) { .ov-cols { grid-template-columns: minmax(0, 1fr); } }
 .ov-more { display: block; padding-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
 .ov-led { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); }
 .ov-led.warn { background: var(--amber); } .ov-led.bad { background: var(--danger); }

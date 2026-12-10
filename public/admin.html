@@ -90,35 +90,34 @@
       <label class="overview-search"><span aria-hidden="true">&#8981;</span><input id="overview-search" type="search" placeholder="Search your library" autocomplete="off" aria-label="Search your library"><kbd>/</kbd></label>
     </section>
 
-    <section class="card span4 overview-strip" id="overview-strip" data-section="overview" aria-label="Status summary">
-      <a class="strip-tile" href="#overview"><span class="strip-k">Needs attention</span><span class="strip-v" id="strip-alerts">&mdash;</span><span class="strip-s" id="strip-alerts-s">&nbsp;</span></a>
-      <a class="strip-tile" href="#requests"><span class="strip-k">Waiting on you</span><span class="strip-v" id="strip-waiting">&mdash;</span><span class="strip-s" id="strip-waiting-s">&nbsp;</span></a>
-      <a class="strip-tile" href="#overview"><span class="strip-k">Streams live</span><span class="strip-v" id="strip-streams">&mdash;</span><span class="strip-s" id="strip-streams-s">&nbsp;</span></a>
-      <button type="button" class="strip-tile" id="strip-scripts-tile"><span class="strip-k">Scheduled scripts</span><span class="strip-v" id="strip-scripts">&mdash;</span><span class="strip-s" id="strip-scripts-s">&nbsp;</span></button>
+    <section class="span4 overview-strip" id="overview-strip" data-section="overview" aria-label="Status summary">
+      <a class="strip-tile" href="#overview"><span class="strip-k">Needs attention</span><span class="strip-v" id="strip-alerts">&mdash;</span><span class="strip-s" id="strip-alerts-s">&nbsp;</span><svg class="strip-trend" data-trend="alerts" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg></a>
+      <a class="strip-tile" href="#requests"><span class="strip-k">Waiting on you</span><span class="strip-v" id="strip-waiting">&mdash;</span><span class="strip-s" id="strip-waiting-s">&nbsp;</span><svg class="strip-trend" data-trend="waiting" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg></a>
+      <a class="strip-tile" href="#overview"><span class="strip-k">Streams live</span><span class="strip-v" id="strip-streams">&mdash;</span><span class="strip-s" id="strip-streams-s">&nbsp;</span><svg class="strip-trend" data-trend="streams" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg></a>
+      <button type="button" class="strip-tile" id="strip-scripts-tile"><span class="strip-k">Scheduled scripts</span><span class="strip-v" id="strip-scripts">&mdash;</span><span class="strip-s" id="strip-scripts-s">&nbsp;</span><svg class="strip-trend" data-trend="scripts" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg></button>
     </section>
 
-    <section class="card span4" id="panel-alerts" data-section="overview">
-      <div class="card-label"><span class="chan">CH.08</span> Alerts</div>
-      <div class="settings-section-row">
-        <h4 class="admin-subhead">Stack Health</h4>
-        <button id="dismiss-all-alerts-btn" class="pill-btn"><span class="state-dot"></span>Dismiss All</button>
+    <div class="ov-cols span4" data-section="overview">
+      <div class="ov-stack">
+        <section class="card ov-card" id="panel-alerts">
+          <div class="ov-head"><h2>Needs attention</h2><div class="ov-head-r"><small>Related alerts are grouped</small><button id="dismiss-all-alerts-btn" class="pill-btn quiet">Dismiss all</button></div></div>
+          <div id="alerts-body"><p class="empty-state">Loading…</p></div>
+        </section>
+        <section class="card ov-card" id="panel-waiting">
+          <div class="ov-head"><h2>Waiting on you</h2><small id="waiting-count"></small></div>
+          <div id="waiting-body"><p class="empty-state">Loading&hellip;</p></div>
+        </section>
       </div>
-      <div id="alerts-body"><p class="empty-state">Loading…</p></div>
-    </section>
-
-    <section class="card span2" id="panel-waiting" data-section="overview">
-      <div class="card-label"><span class="chan">CH.07</span> Waiting on you</div>
-      <div id="waiting-body"><p class="empty-state">Loading&hellip;</p></div>
-    </section>
-    <div class="ov-stack span2" data-section="overview">
-      <section class="card" id="panel-storage">
-        <div class="card-label"><span class="chan">CH.05</span> Storage</div>
-        <div id="storage-body"><p class="empty-state">Loading&hellip;</p></div>
-      </section>
-      <section class="card" id="panel-health">
-        <div class="card-label"><span class="chan">CH.06</span> Health</div>
-        <div id="health-body"><p class="empty-state">Loading&hellip;</p></div>
-      </section>
+      <div class="ov-stack">
+        <section class="card ov-card" id="panel-storage">
+          <div class="ov-head"><h2>Storage</h2></div>
+          <div id="storage-body"><p class="empty-state">Loading&hellip;</p></div>
+        </section>
+        <section class="card ov-card" id="panel-health">
+          <div class="ov-head"><h2>Health</h2></div>
+          <div id="health-body"><p class="empty-state">Loading&hellip;</p></div>
+        </section>
+      </div>
     </div>
 
     <section class="page-head" id="requests-head" data-section="requests">
@@ -777,6 +776,7 @@
 </div>
 <script src="shared.js?v={{ASSET_VERSION}}"></script>
 <script src="adminTabs.js?v={{ASSET_VERSION}}"></script>
+<script src="adminTrend.js?v={{ASSET_VERSION}}"></script>
 <script src="admin.js?v={{ASSET_VERSION}}"></script>
 <script src="admin-requests.js?v={{ASSET_VERSION}}"></script>
 <script src="admin-library.js?v={{ASSET_VERSION}}"></script>

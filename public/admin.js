@@ -3888,6 +3888,8 @@ function renderStrip() {
     if (!el) return;
     el.textContent = v;
     el.className = 'strip-v' + (cls ? ' ' + cls : '');
+    const tile = el.closest('.strip-tile');
+    if (tile) tile.dataset.state = cls || '';
     const sub = document.getElementById('strip-' + id + '-s');
     if (sub) sub.textContent = s || '\u00a0';
   };
@@ -3902,11 +3904,41 @@ function renderStrip() {
     set('waiting', p + i, p + i ? `${plural(p, 'request', 'requests')}, ${plural(i, 'issue', 'issues')}` : 'nothing waiting', p + i ? 'warn' : 'ok');
     setNavCount('requests', p + i, false);
   }
-  if (stripData.streams) set('streams', stripData.streams.length, stripData.streams.length ? 'now playing' : 'nobody watching');
+  if (stripData.streams) set('streams', stripData.streams.length, stripData.streams.length ? 'now playing' : 'nobody watching', 'ok');
   if (stripData.scripts) {
     const j = stripData.scripts, look = j.filter(scriptNeedsLook).length;
     set('scripts', `${j.length - look} / ${j.length}`, look ? `${look} need${look === 1 ? 's' : ''} a look` : 'all running fine', look ? 'warn' : 'ok');
   }
+  recordTrends();
+}
+
+// Trend lines under the summary tiles. There is no server-side history for these counts, so each browser
+// remembers its own samples (at most one per 5 minutes, newest 48) and draws them; with fewer than two
+// samples the line is flat. Pure drawing lives in adminTrend.js.
+const TREND_KEY = 'marquee-admin-trends';
+function recordTrends() {
+  const now = {
+    alerts: stripData.alerts && stripData.alerts.length,
+    waiting: ['pending', 'issues'].every(k => stripData[k]) ? stripData.pending.length + (stripData.books || []).length + stripData.issues.length : undefined,
+    streams: stripData.streams && stripData.streams.length,
+    scripts: stripData.scripts && stripData.scripts.filter(scriptNeedsLook).length,
+  };
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(TREND_KEY) || '{}') || {}; } catch (e) { store = {}; }
+  const t = Date.now();
+  for (const [k, v] of Object.entries(now)) {
+    if (typeof v !== 'number') continue;
+    const list = Array.isArray(store[k]) ? store[k] : [];
+    const last = list[list.length - 1];
+    if (!last || t - last[0] >= 5 * 60 * 1000) list.push([t, v]);
+    else last[1] = v;
+    store[k] = list.slice(-48);
+  }
+  try { localStorage.setItem(TREND_KEY, JSON.stringify(store)); } catch (e) { /* private mode: lines stay flat */ }
+  document.querySelectorAll('svg.strip-trend').forEach(svg => {
+    const pts = trendPoints((store[svg.dataset.trend] || []).map(x => x[1]));
+    svg.innerHTML = `<path class="f" d="M0 30 L${pts.map(p => p.join(' ')).join(' L')} L100 30Z"/><path class="l" d="M${pts.map(p => p.join(' ')).join(' L')}"/>`;
+  });
 }
 async function refreshStripExtras() {
   try { const d = await api('/api/tautulli/now-playing'); setStrip('streams', d.sessions || []); } catch (e) { /* leave as is */ }
@@ -4055,6 +4087,8 @@ function overviewWaiting() {
     ...(stripData.books || []).map(r => ({ tag: 'Audiobook', title: r.title, sub: `${r.requestedBy} \u00b7 ${timeAgo(r.requestedAt)}` })),
     ...stripData.issues.map(r => ({ tag: 'Issue', title: r.title, sub: `${r.reportedBy} \u00b7 ${r.issueType} \u00b7 ${timeAgo(r.reportedAt)}`, warn: true }))
   ];
+  const cnt = document.getElementById('waiting-count');
+  if (cnt) cnt.textContent = rows.length || '';
   if (!rows.length) { body.innerHTML = '<p class="empty-state">Nothing is waiting on you.</p>'; return; }
   const shown = rows.slice(0, 5);
   body.innerHTML = shown.map(r => `<div class="ov-row">

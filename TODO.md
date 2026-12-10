@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.95.1.**
+committed and pushed when done. **Current version: v1.95.2.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -86,6 +86,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.87.0** — stuck audiobook requests flagged for the admin
 - **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
 - **v1.88.0** — Audiobooks get their own dashboard panel; panel numbers follow what is showing
+- **v1.95.2** — fix: Overview matches the style-A mockup (separate summary tiles with trend lines, wide left column, plain card headers)
 - **v1.95.1** — fix: Overview gets the Storage card from the mockup (free-space meters above Health)
 - **v1.95.0** — admin redesign complete: Library & Downloads and People & content pages follow the Overview look
 - **v1.94.0** — admin redesign continues: Requests & Issues and the System pages (Services, Status, Scripts, Audit Log) get headers, status colour and tidy rows
@@ -839,6 +840,13 @@ gets versioned as it ships, not reconstructed later.
 ## v1.88.0 - Audiobooks panel
 
 - [x] The Books row moved out of Recently Added into its own "Audiobooks" panel (hidden when there are none; an audiobook outage still leaves Recently Added alone). Panels after Recently Added are numbered over whichever are showing, from CH.05.
+
+## v1.95.2 - Overview matches the mockup
+
+- [x] Summary tiles are four separate cards, each with a coloured top edge, a number coloured by state, and a trend line (the browser remembers its own samples, at most one per 5 minutes, newest 48; flat until it has two).
+- [x] Layout follows the mockup: Needs attention and Waiting on you in a wide left column, Storage and Health on the right; stacks to one column under 1080px.
+- [x] Overview cards use plain titles with a divider and a note or count on the right (Waiting on you shows its count) instead of the CH.xx tags.
+- Note: Waiting on you rows keep a Review link, not the mockup's inline Approve/Decline, so approvals stay in the one Requests flow.
 
 ## v1.95.1 - Storage card on the Overview
 
