@@ -3,6 +3,14 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-10 — v1.95.1: Storage card on the admin Overview
+
+- **Goal**: owner noticed the approved mockup had a storage bar card in the Overview (not the hero) that the redesign lacked.
+- **Change**: v1.95.1 adds the Storage card (CH.05) above Health in a right-hand `.ov-stack`; one slim meter per volume, fullest first, amber at 90% used, fed by the same `/api/owner/diskspace` data as the hero gauges (`renderOverviewStorage` inside `loadDiskSpace`). Commit 1255bcd.
+- **Validation**: `npm test` 531 of 531 (new `test/adminOverviewStorage.test.js`); live as 1.95.1; checked in the browser at desktop width, real numbers shown.
+- **Not verified**: phone width and the OLED/Midnight Cyber themes; the rest of the mockup's Overview was not re-compared line by line (offered).
+- **Other work that day** (homelab, details in homelab-ops SESSION_LOG): BookOrbit auto-provision, OPDS-via-Plex gateway in plex-sso, scripts-agent "Check log" fix.
+
 ### Session 2026-12-09 (night) — v1.92.1 to v1.95.0: admin pages follow the new Overview look
 
 - **Goal**: owner said the admin looked "a bit bland" and that the built page differed from the approved mockup; chose style A (rich status) in the site's own UI, then asked for every other tab to be redesigned too.
