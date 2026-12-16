@@ -367,3 +367,17 @@ test('fillMissingPosters survives a failing lookup and marks the release as trie
   assert.equal(items[0].poster, null);
   assert.equal(items[0].posterTried, 1000);
 });
+
+test('fillMissingPosters also fills a stored release that has left the feed when given the stored list as its own history', async () => {
+  const { fillMissingPosters } = require('../lib/sceneReleases');
+  const stored = [
+    { guid: 'old', cleanTitle: 'Digger', year: '2026', poster: null },
+    { guid: 'tried', cleanTitle: 'Nope', year: '2026', poster: null, posterTried: 1_000 },
+  ];
+  const calls = [];
+  const lookup = async (term) => { calls.push(term); return [{ title: 'Digger', year: 2026, images: [{ coverType: 'poster', remoteUrl: 'https://image.tmdb.org/d.jpg' }] }]; };
+  await fillMissingPosters(stored, stored, lookup, 2_000, 5);
+  assert.deepEqual(calls, ['Digger 2026']);                // the recently tried one is skipped
+  assert.equal(stored[0].poster, 'https://image.tmdb.org/d.jpg');
+  assert.equal(stored[1].poster, null);
+});

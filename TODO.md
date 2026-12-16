@@ -4,7 +4,7 @@ Every shipped feature or fix gets its own version bump now (`package.json`
 + `package-lock.json`) and its own section here — no more letting the
 version drift unversioned between batches. One bump per shipped unit of
 work: a new capability bumps minor, a fix bumps patch. Each version gets
-committed and pushed when done. **Current version: v1.95.4.**
+committed and pushed when done. **Current version: v1.95.5.**
 
 Condensed to a real changelog as of `v1.42.0` — it had grown to 2650 lines of
 prose-with-rationale per bullet. Every entry from here forward stays terse:
@@ -86,6 +86,7 @@ gets versioned as it ships, not reconstructed later.
 - **v1.87.0** — stuck audiobook requests flagged for the admin
 - **v1.87.1** — fix: New in Comics tile cards the same size, no duplicate title, panel numbers
 - **v1.88.0** — Audiobooks get their own dashboard panel; panel numbers follow what is showing
+- **v1.95.5** — fix: Scene Releases poster lookup also covers older stored releases
 - **v1.95.4** — fix: Scene Releases rows with no feed image get a TMDB poster through Radarr
 - **v1.95.3** — fix: Overview alert rows match the mockup (flat tinted app badges, quiet Dismiss, primary fix button)
 - **v1.95.2** — fix: Overview matches the style-A mockup (separate summary tiles with trend lines, wide left column, plain card headers)
@@ -842,6 +843,11 @@ gets versioned as it ships, not reconstructed later.
 ## v1.88.0 - Audiobooks panel
 
 - [x] The Books row moved out of Recently Added into its own "Audiobooks" panel (hidden when there are none; an audiobook outage still leaves Recently Added alone). Panels after Recently Added are numbered over whichever are showing, from CH.05.
+
+## v1.95.5 - Scene Releases posters for older releases
+
+- [x] v1.95.4 only looked up posters for releases in the current feed, so older stored releases that had left the feed stayed blank (25 of 53 on the live list). The lookup now also runs over the stored list, same limits (15 per pass, a found poster is kept, a miss waits a day).
+- Test: 1 new (a stored release that is not in the feed is filled; a recently tried one is skipped).
 
 ## v1.95.4 - Scene Releases posters
 
