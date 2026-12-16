@@ -312,3 +312,58 @@ test('annotateAndFilterOwned drops movies Radarr already has a file for, keeps t
   assert.equal(out[1].tracked, false);
   assert.equal(out[1].tmdbId, null);
 });
+
+test('pickLookupPoster takes the TMDB poster of a movie whose title matches and whose year is within one, and ignores look-alikes', () => {
+  const { pickLookupPoster } = require('../lib/sceneReleases');
+  const img = (u) => [{ coverType: 'fanart', remoteUrl: 'f' }, { coverType: 'poster', remoteUrl: u }];
+  const results = [
+    { title: 'Bouma Returns', year: 2026, images: img('https://image.tmdb.org/wrong.jpg') },
+    { title: 'Bouma', year: 2019, images: img('https://image.tmdb.org/old.jpg') },
+    { title: 'Bouma', year: 2026, images: img('https://image.tmdb.org/right.jpg') },
+  ];
+  assert.equal(pickLookupPoster(results, 'Bouma', '2026'), 'https://image.tmdb.org/right.jpg');
+  assert.equal(pickLookupPoster(results, 'Nothing Here', '2026'), null);
+  assert.equal(pickLookupPoster([{ title: 'Bouma', year: 2026, images: [] }], 'Bouma', '2026'), null);
+  assert.equal(pickLookupPoster(null, 'Bouma', '2026'), null);
+});
+
+test('fillMissingPosters looks up only releases with no poster, reuses a stored one, caps lookups, and remembers a miss for a day', async () => {
+  const { fillMissingPosters } = require('../lib/sceneReleases');
+  const calls = [];
+  const lookup = async (term) => {
+    calls.push(term);
+    if (term.startsWith('Digger')) return [{ title: 'Digger', year: 2026, images: [{ coverType: 'poster', remoteUrl: 'https://image.tmdb.org/d.jpg' }] }];
+    return [];
+  };
+  const now = Date.UTC(2026, 11, 16);
+  const items = [
+    { guid: 'a', cleanTitle: 'Has Feed Image', year: '2026', poster: 'https://feed/a.jpg' },
+    { guid: 'b', cleanTitle: 'Digger', year: '2026', poster: null },
+    { guid: 'c', cleanTitle: 'Stored Already', year: '2026', poster: null },
+    { guid: 'd', cleanTitle: 'Missed Recently', year: '2026', poster: null },
+    { guid: 'e', cleanTitle: 'Missed Long Ago', year: '2026', poster: null },
+    { guid: 'f', cleanTitle: 'Over The Cap', year: '2026', poster: null },
+  ];
+  const existing = [
+    { guid: 'c', poster: 'https://image.tmdb.org/stored.jpg' },
+    { guid: 'd', posterTried: now - 3600e3 },
+    { guid: 'e', posterTried: now - 48 * 3600e3 },
+  ];
+  await fillMissingPosters(items, existing, lookup, now, 2);
+  assert.deepEqual(calls, ['Digger 2026', 'Missed Long Ago 2026']);   // cap of 2; a, c, d never looked up
+  assert.equal(items[0].poster, 'https://feed/a.jpg');
+  assert.equal(items[1].poster, 'https://image.tmdb.org/d.jpg');
+  assert.equal(items[2].poster, 'https://image.tmdb.org/stored.jpg');
+  assert.equal(items[3].posterTried, now - 3600e3);
+  assert.equal(items[4].posterTried, now);                            // a miss is remembered
+  assert.equal(items[4].poster, null);
+  assert.equal(items[5].posterTried, undefined);                      // over the cap: untouched, tried next check
+});
+
+test('fillMissingPosters survives a failing lookup and marks the release as tried', async () => {
+  const { fillMissingPosters } = require('../lib/sceneReleases');
+  const items = [{ guid: 'x', cleanTitle: 'Boom', year: '2026', poster: null }];
+  await fillMissingPosters(items, [], async () => { throw new Error('radarr down'); }, 1000, 5);
+  assert.equal(items[0].poster, null);
+  assert.equal(items[0].posterTried, 1000);
+});
