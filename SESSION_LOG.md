@@ -3,6 +3,17 @@
 Newest first. One entry per working session: goal, changes, validation, handover.
 Per-version detail lives in `TODO.md`; this file is the handover between sessions.
 
+### Session 2026-12-16 — v1.95.4 and v1.95.5: Scene Releases posters
+
+- **Goal**: owner: the new admin Library page showed no movie posters in Marquee Scene Releases.
+- **Cause**: scnsrc.me feed items often carry no image, so rows had a blank poster.
+- **v1.95.4** (bb77653): `lib/sceneReleases.js` `fillMissingPosters` asks Radarr `/api/v3/movie/lookup` (TMDB `remoteUrl`), matches on title and year within one, 15 lookups per pass, a miss is remembered 24 h (`posterTried`).
+- **v1.95.5** (dfeced1): 1.95.4 only covered items in the current feed, and 25 of the 53 stored releases had dropped out of it. A second pass now runs over the merged stored list. My pre-deploy dry run looked up the whole stored list, so it did not catch the gap.
+- **Validation**: `npm test` 540 of 540. Live as 1.95.5; stored blanks went 25 to 11 to 3; Chrome shows 35 of 38 rows with posters, none broken.
+- **Left blank**: "The Faithful Gathering", "Manny Halleys...", "Holy Future/Holy Father" (Radarr has no match; retried daily). A manual override was offered, not built.
+- **Note**: this log commit is itself a push to `main`, so it rebuilds the container once more.
+
+
 ### Session 2026-12-10 — v1.95.1: Storage card on the admin Overview
 
 - **Goal**: owner noticed the approved mockup had a storage bar card in the Overview (not the hero) that the redesign lacked.
